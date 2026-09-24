@@ -1,24 +1,42 @@
-import { useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
 
-import { AgentPage } from './pages/agent.tsx';
-import {
-  AdminAbusePage,
-  AdminAuditPage,
-  AdminOrgPage,
-  AdminOrgsPage,
-  AdminQueuePage,
-} from './pages/admin/admin.tsx';
-import { DashboardPage } from './pages/dashboard.tsx';
+import { SealMark } from './brand.tsx';
+import { startReveals } from './motion.ts';
+
 import { DirectoryAgentPage, DirectoryPage } from './pages/directory.tsx';
 import { HomePage } from './pages/home.tsx';
-import { LogPage } from './pages/log.tsx';
-import { LoginPage } from './pages/login.tsx';
-import { OrgPage } from './pages/org.tsx';
-import { ReportPage } from './pages/report.tsx';
-import { SpecPage } from './pages/spec.tsx';
 import { Link, matchPath, navigate, useLocation } from './router.tsx';
 import { useSession } from './session.tsx';
 import { Button, Loading, Page } from './ui.tsx';
+
+// Everything except the landing page and directory loads on demand.
+const AgentPage = lazy(() => import('./pages/agent.tsx').then((m) => ({ default: m.AgentPage })));
+const AdminAbusePage = lazy(() =>
+  import('./pages/admin/admin.tsx').then((m) => ({ default: m.AdminAbusePage })),
+);
+const AdminAuditPage = lazy(() =>
+  import('./pages/admin/admin.tsx').then((m) => ({ default: m.AdminAuditPage })),
+);
+const AdminOrgPage = lazy(() =>
+  import('./pages/admin/admin.tsx').then((m) => ({ default: m.AdminOrgPage })),
+);
+const AdminOrgsPage = lazy(() =>
+  import('./pages/admin/admin.tsx').then((m) => ({ default: m.AdminOrgsPage })),
+);
+const AdminQueuePage = lazy(() =>
+  import('./pages/admin/admin.tsx').then((m) => ({ default: m.AdminQueuePage })),
+);
+const DashboardPage = lazy(() =>
+  import('./pages/dashboard.tsx').then((m) => ({ default: m.DashboardPage })),
+);
+const DocsPage = lazy(() => import('./pages/docs.tsx').then((m) => ({ default: m.DocsPage })));
+const LogPage = lazy(() => import('./pages/log.tsx').then((m) => ({ default: m.LogPage })));
+const LoginPage = lazy(() => import('./pages/login.tsx').then((m) => ({ default: m.LoginPage })));
+const OrgPage = lazy(() => import('./pages/org.tsx').then((m) => ({ default: m.OrgPage })));
+const ReportPage = lazy(() =>
+  import('./pages/report.tsx').then((m) => ({ default: m.ReportPage })),
+);
+const SpecPage = lazy(() => import('./pages/spec.tsx').then((m) => ({ default: m.SpecPage })));
 
 type Guard = 'public' | 'user' | 'admin';
 
@@ -39,6 +57,7 @@ const ROUTES: readonly Route[] = [
   { pattern: '/log', guard: 'public', render: () => <LogPage /> },
   { pattern: '/spec', guard: 'public', render: () => <SpecPage /> },
   { pattern: '/about', guard: 'public', render: () => <SpecPage /> },
+  { pattern: '/docs', guard: 'public', render: () => <DocsPage /> },
   { pattern: '/report', guard: 'public', render: () => <ReportPage /> },
   { pattern: '/login', guard: 'public', render: () => <LoginPage /> },
   { pattern: '/dashboard', guard: 'user', render: () => <DashboardPage /> },
@@ -65,7 +84,37 @@ function RequireSignIn() {
     const returnTo = `${pathname}${search.size === 0 ? '' : `?${search.toString()}`}`;
     navigate(`/login?return_to=${encodeURIComponent(returnTo)}`, { replace: true });
   }, [pathname, search]);
-  return <Loading label="Redirecting to sign in…" />;
+  return <PageLoading label="Redirecting to sign in…" />;
+}
+
+function PageLoading({ label }: { readonly label?: string }) {
+  return (
+    <div className="container loading-page">
+      {label === undefined ? <Loading /> : <Loading label={label} />}
+    </div>
+  );
+}
+
+function NotFound() {
+  return (
+    <Page
+      eyebrow="Error 404"
+      title="This page took a wrong turn."
+      lead="The address you followed does not exist, or it moved. Here are the places most people are looking for."
+    >
+      <div className="toolbar">
+        <Link to="/" className="button">
+          Go to the home page
+        </Link>
+        <Link to="/directory" className="button button--secondary">
+          Browse the directory
+        </Link>
+        <Link to="/about" className="button button--secondary">
+          How it works
+        </Link>
+      </div>
+    </Page>
+  );
 }
 
 function Content() {
@@ -75,25 +124,25 @@ function Content() {
     const params = matchPath(route.pattern, pathname);
     if (params === null) continue;
     if (route.guard !== 'public') {
-      if (loading) return <Loading />;
+      if (loading) return <PageLoading />;
       if (me === null) return <RequireSignIn />;
       if (route.guard === 'admin' && me.user.role !== 'admin') {
         return (
-          <Page title="Not allowed">
-            <p>This area is for registry administrators.</p>
+          <Page title="Not allowed" lead="This area is for registry administrators.">
+            <Link to="/dashboard" className="button button--secondary">
+              Go to your dashboard
+            </Link>
           </Page>
         );
       }
     }
     return <>{route.render(params)}</>;
   }
-  return (
-    <Page title="Page not found">
-      <p>
-        <Link to="/">Go to the home page</Link>
-      </p>
-    </Page>
-  );
+  return <NotFound />;
+}
+
+function isCurrent(pathname: string, to: string): boolean {
+  return pathname === to || pathname.startsWith(`${to}/`);
 }
 
 function Header() {
@@ -102,50 +151,50 @@ function Header() {
   // Secondary links are hidden on phones; the footer carries them.
   const nav: [string, string, boolean?][] = [
     ['/directory', 'Directory'],
+    ['/about', 'How it works'],
+    ['/docs', 'Docs', true],
     ['/log', 'Transparency log', true],
-    ['/about', 'How it works', true],
   ];
   if (me !== null) nav.push(['/dashboard', 'Dashboard']);
-  if (me?.user.role === 'admin') nav.push(['/admin', 'Admin']);
+  if (me?.user.role === 'admin') nav.push(['/admin', 'Admin', true]);
   return (
     <header className="site-header">
       <div className="container header-row">
-        <Link to="/" className="brand">
-          <span className="brand__mark" aria-hidden="true">
-            AR
-          </span>
-          Agent Registry
+        <Link to="/" className="brand" aria-label="Agent Registry — home">
+          <SealMark />
+          <span className="brand__text">Agent Registry</span>
         </Link>
         <nav aria-label="Main">
           <ul className="nav">
             {nav.map(([to, label, secondary]) => (
               <li key={to} className={secondary === true ? 'nav__secondary' : undefined}>
-                <Link
-                  to={to}
-                  aria-current={
-                    pathname === to || pathname.startsWith(`${to}/`) ? 'page' : undefined
-                  }
-                >
+                <Link to={to} aria-current={isCurrent(pathname, to) ? 'page' : undefined}>
                   {label}
                 </Link>
               </li>
             ))}
-            <li>
+            <li className="nav__actions">
               {me === null ? (
                 <Link to="/login" className="nav__cta">
                   Sign in
                 </Link>
               ) : (
-                <Button
-                  className="button--link"
-                  onClick={() => {
-                    void logout().then(() => {
-                      navigate('/');
-                    });
-                  }}
-                >
-                  Sign out {me.user.github_login}
-                </Button>
+                <span className="nav__account">
+                  <span className="nav__avatar" aria-hidden="true">
+                    {me.user.github_login.slice(0, 1)}
+                  </span>
+                  <span className="nav__account-name">{me.user.github_login}</span>
+                  <Button
+                    className="button--link"
+                    onClick={() => {
+                      void logout().then(() => {
+                        navigate('/');
+                      });
+                    }}
+                  >
+                    Sign out
+                  </Button>
+                </span>
               )}
             </li>
           </ul>
@@ -155,27 +204,99 @@ function Header() {
   );
 }
 
+function Footer({ flush }: { readonly flush: boolean }) {
+  return (
+    <footer className={flush ? 'site-footer site-footer--flush' : 'site-footer'}>
+      <div className="container">
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <Link to="/" className="brand">
+              <SealMark />
+              <span>Agent Registry</span>
+            </Link>
+            <p>
+              The neutral registry of the companies behind AI agents. Verified by people, sealed
+              with cryptography, auditable by anyone.
+            </p>
+          </div>
+          <nav className="footer-col" aria-labelledby="footer-registry">
+            <h2 id="footer-registry">Registry</h2>
+            <ul>
+              <li>
+                <Link to="/directory">Directory</Link>
+              </li>
+              <li>
+                <Link to="/log">Transparency log</Link>
+              </li>
+              <li>
+                <Link to="/report">Report abuse</Link>
+              </li>
+            </ul>
+          </nav>
+          <nav className="footer-col" aria-labelledby="footer-builders">
+            <h2 id="footer-builders">Agent builders</h2>
+            <ul>
+              <li>
+                <Link to="/dashboard">Register an agent</Link>
+              </li>
+              <li>
+                <Link to="/about">How it works</Link>
+              </li>
+              <li>
+                <Link to="/login">Sign in</Link>
+              </li>
+            </ul>
+          </nav>
+          <nav className="footer-col" aria-labelledby="footer-developers">
+            <h2 id="footer-developers">Developers</h2>
+            <ul>
+              <li>
+                <Link to="/docs">Technical docs</Link>
+              </li>
+              <li>
+                <a href="/v1/openapi.json">API (OpenAPI)</a>
+              </li>
+              <li>
+                <a href="/feed/v1/agents.json">Live feed</a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <div className="footer-base">
+          <span>© {new Date().getUTCFullYear()} Agent Registry · Open standards, open source.</span>
+          <span className="footer-base__status">Feed signed with Ed25519 · Log public</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
 export function App() {
+  const { pathname } = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const main = mainRef.current;
+    return main === null ? undefined : startReveals(main);
+  }, []);
   return (
     <>
-      <a className="skip-link" href="#main">
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={() => {
+          // Smooth scrolling handles in-page links itself; move keyboard focus explicitly.
+          mainRef.current?.focus();
+        }}
+      >
         Skip to content
       </a>
       <Header />
-      <main id="main" className="container" tabIndex={-1}>
-        <Content />
+      <main id="main" ref={mainRef} tabIndex={-1}>
+        <Suspense fallback={<PageLoading />}>
+          <Content />
+        </Suspense>
       </main>
-      <footer className="site-footer">
-        <div className="container footer-row">
-          <span>Agent Registry — a neutral registry of the companies behind AI agents.</span>
-          <nav aria-label="Footer">
-            <Link to="/about">How it works</Link>
-            <Link to="/log">Transparency log</Link>
-            <Link to="/report">Report abuse</Link>
-            <a href="/v1/openapi.json">API</a>
-          </nav>
-        </div>
-      </footer>
+      <Footer flush={pathname === '/'} />
     </>
   );
 }

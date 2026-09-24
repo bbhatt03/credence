@@ -1,0 +1,126 @@
+/*
+ * Agent Registry — design tokens.
+ * Warm "paper" surfaces and deep "ink" for an official, documentary feel (passports, seals, registries);
+ * one registry blue for action, one emerald for "verified", a restrained seal gold for ceremony.
+ * Every text/background pair meets WCAG 2.2 AA in both themes (checked by the E2E axe runs).
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --bg: #f6f4ee;
+  --surface: #ffffff;
+  --surface-2: #f0ede4;
+  --surface-3: #e7e3d8;
+  --border: #e2ddd0;
+  --border-strong: #cdc6b5;
+
+  /* Text */
+  --text: #0b1224;
+  --text-2: #3a4356;
+  --text-3: #596276;
+
+  /* Action */
+  --primary: #0b1224;
+  --primary-hover: #1d2942;
+  --on-primary: #ffffff;
+  --accent: #1f45d3;
+  --accent-hover: #1836a8;
+  --on-accent: #ffffff;
+  --accent-soft: #e8edff;
+  --accent-text: #1a318f;
+  --ring: rgba(31, 69, 211, 0.3);
+
+  /* Status */
+  --success: #047857;
+  --success-soft: #e3f4ec;
+  --success-text: #065f46;
+  --warning: #b45309;
+  --warning-soft: #fdf3e1;
+  --warning-text: #8a3c07;
+  --danger: #b91c1c;
+  --danger-hover: #991b1b;
+  --on-danger: #ffffff;
+  --danger-soft: #fcebea;
+  --danger-text: #971b1b;
+  --violet-soft: #f1ecff;
+  --violet-text: #5b21b6;
+  --gold: #9a7428;
+
+  /* Ink: always-dark sections (journey, closing call to action), identical in both themes */
+  --ink: #060a14;
+  --ink-2: #0c1426;
+  --ink-3: #131d33;
+  --ink-line: rgba(148, 163, 184, 0.16);
+  --ink-text: #eef2fa;
+  --ink-text-2: #a9b3c8;
+  --ink-accent: #8fb0ff;
+  --ink-verified: #3ddc97;
+  --ink-gold: #e2c07a;
+
+  /* Shape and depth */
+  --radius-lg: 20px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 1px 2px rgba(11, 18, 36, 0.06);
+  --shadow: 0 1px 2px rgba(11, 18, 36, 0.05), 0 18px 40px -22px rgba(11, 18, 36, 0.28);
+  --shadow-lg: 0 2px 4px rgba(11, 18, 36, 0.04), 0 40px 80px -32px rgba(11, 18, 36, 0.35);
+  --header-bg: rgba(246, 244, 238, 0.78);
+
+  /* Type */
+  --font:
+    'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --display: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --mono:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #060a14;
+    --surface: #0b1120;
+    --surface-2: #111a2e;
+    --surface-3: #17223a;
+    --border: #1c2740;
+    --border-strong: #2b3957;
+
+    --text: #edf1f8;
+    --text-2: #b3bdd0;
+    --text-3: #8f9ab0;
+
+    --primary: #edf1f8;
+    --primary-hover: #ffffff;
+    --on-primary: #060a14;
+    --accent: #8fb0ff;
+    --accent-hover: #b3c9ff;
+    --on-accent: #060a14;
+    --accent-soft: #14204a;
+    --accent-text: #bccdff;
+    --ring: rgba(143, 176, 255, 0.35);
+
+    --success: #3ddc97;
+    --success-soft: #072a1d;
+    --success-text: #8ef0c1;
+    --warning: #fbbf24;
+    --warning-soft: #2a1b05;
+    --warning-text: #fcd67a;
+    --danger: #f87171;
+    --danger-hover: #fca5a5;
+    --on-danger: #060a14;
+    --danger-soft: #2c0b0b;
+    --danger-text: #fca5a5;
+    --violet-soft: #241449;
+    --violet-text: #d8ccff;
+    --gold: #e2c07a;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -22px rgba(0, 0, 0, 0.8);
+    --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.4), 0 40px 80px -32px rgba(0, 0, 0, 0.9);
+    --header-bg: rgba(6, 10, 20, 0.72);
+  }
+}

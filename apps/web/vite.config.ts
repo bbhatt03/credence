@@ -26,5 +26,6 @@ export default defineConfig({
   plugins: [react()],
   server: { host: 'localhost', port: 5173, strictPort: true, proxy },
   preview: { host: 'localhost', port: 5173, strictPort: true, proxy, headers: PRODUCTION_HEADERS },
-  build: { target: 'es2023', sourcemap: false },
+  // No data: URIs: the CSP only allows fonts and scripts from 'self', so every asset ships as a file.
+  build: { target: 'es2023', sourcemap: false, assetsInlineLimit: 0 },
 });

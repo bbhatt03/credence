@@ -11,14 +11,39 @@ import {
 
 const EVENT = 'app:navigate';
 
+interface NavigationHooks {
+  /** Wraps the DOM update (e.g. in a View Transition). */
+  readonly transition: (update: () => void) => void;
+  readonly scrollToTop: () => void;
+}
+
+let hooks: NavigationHooks = {
+  transition: (update) => {
+    update();
+  },
+  scrollToTop: () => {
+    window.scrollTo(0, 0);
+  },
+};
+
+/** Let the app plug in page transitions and smooth-scroll aware scrolling. */
+export function setNavigationHooks(next: NavigationHooks): void {
+  hooks = next;
+}
+
 export function navigate(to: string, options: { replace?: boolean } = {}): void {
-  if (options.replace === true) {
-    window.history.replaceState(null, '', to);
-  } else {
-    window.history.pushState(null, '', to);
-  }
-  window.dispatchEvent(new Event(EVENT));
-  window.scrollTo(0, 0);
+  const samePage = to === `${window.location.pathname}${window.location.search}`;
+  hooks.transition(() => {
+    if (options.replace === true) {
+      window.history.replaceState(null, '', to);
+    } else {
+      window.history.pushState(null, '', to);
+    }
+    window.dispatchEvent(new Event(EVENT));
+    if (!samePage) {
+      hooks.scrollToTop();
+    }
+  });
 }
 
 export function useLocation(): { pathname: string; search: URLSearchParams } {

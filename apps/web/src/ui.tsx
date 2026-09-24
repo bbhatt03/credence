@@ -33,7 +33,7 @@ export function Page({
     document.title = `${title} · Agent Registry`;
   }, [title]);
   return (
-    <section className="page" aria-labelledby="page-title">
+    <section className="page container" aria-labelledby="page-title">
       <header className="page-header">
         <div className="page-header__text">
           {eyebrow === undefined ? null : <div className="eyebrow">{eyebrow}</div>}
