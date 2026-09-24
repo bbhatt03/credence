@@ -1,0 +1,62 @@
+name: backup
+
+# Daily off-site D1 backup (ADR-0004: Workers cannot export D1). Exports production D1 to SQL,
+# compresses it and uploads it to the PRIVATE backup bucket. Activates once the secrets exist
+# (docs/MANUAL_STEPS.md §9); until then the job skips itself.
+
+on:
+  schedule:
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_BACKUP_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Skip until configured
+        id: configured
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Backup secrets not configured yet; skipping."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.configured.outputs.ok == 'true'
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@d9184bf108216479bc5a137cc391f4d7b14c870b # v6.1.0
+        if: steps.configured.outputs.ok == 'true'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        if: steps.configured.outputs.ok == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+      - if: steps.configured.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Export, compress and upload
+        if: steps.configured.outputs.ok == 'true'
+        working-directory: apps/registry-api
+        run: |
+          set -euo pipefail
+          stamp="$(date -u +%Y-%m-%dT%H%M%SZ)"
+          ./node_modules/.bin/wrangler d1 export registry-prod --remote --env production --output "backup-$stamp.sql"
+          gzip -9 "backup-$stamp.sql"
+          sha256sum "backup-$stamp.sql.gz" | tee "backup-$stamp.sql.gz.sha256"
+          ./node_modules/.bin/wrangler r2 object put "registry-backups/d1/backup-$stamp.sql.gz" --file "backup-$stamp.sql.gz" --remote
+          ./node_modules/.bin/wrangler r2 object put "registry-backups/d1/backup-$stamp.sql.gz.sha256" --file "backup-$stamp.sql.gz.sha256" --remote
+          rm -f backup-*

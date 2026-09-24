@@ -1,0 +1,14 @@
+{
+  "name": "@agent-registry/tools-ops",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "restore-drill": "node restore-drill.ts"
+  },
+  "dependencies": {
+    "@agent-registry/crypto": "workspace:*"
+  }
+}
