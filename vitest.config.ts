@@ -7,6 +7,7 @@ export default defineConfig({
       'packages/*',
       'examples/*',
       'tools/keys',
+      'tools/ops',
       'packages/verifier/vitest.workers.config.ts',
     ],
     coverage: {

@@ -20,6 +20,8 @@
     "setup:local": "node tools/keys/src/cli.ts dev:setup && pnpm --filter @agent-registry/registry-api db:migrate:local",
     "dev": "pnpm --parallel --filter @agent-registry/registry-api --filter @agent-registry/web dev",
     "prod:local": "pnpm --filter @agent-registry/web build && pnpm --parallel --filter @agent-registry/registry-api --filter @agent-registry/web run prod:local",
+    "deploy:cloudflare": "node tools/ops/deploy.ts",
+    "wrangler": "pnpm --filter @agent-registry/registry-api exec wrangler",
     "changeset": "changeset"
   },
   "devDependencies": {
