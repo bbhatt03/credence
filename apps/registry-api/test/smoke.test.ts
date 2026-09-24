@@ -15,5 +15,11 @@ describe('smoke', () => {
     const doc = await openapi.json<{ openapi: string; paths: Record<string, unknown> }>();
     expect(doc.openapi).toBe('3.1.0');
     expect(Object.keys(doc.paths).length).toBeGreaterThan(20);
+
+    const info = await (
+      await h.request('/v1/registry-info')
+    ).json<{ root_public_jwk: { x: string } | null; feed: { jws: string } }>();
+    expect(info.root_public_jwk?.x).toBe('11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo');
+    expect(info.feed.jws).toBe('/feed/v1/agents.jws');
   });
 });

@@ -1,5 +1,5 @@
 import { createRoute, z, type OpenAPIHono } from '@hono/zod-openapi';
-import { createId, LOG_ENTRY_TYPES, normalizeLookupUrl } from '@agent-registry/spec';
+import { createId, FEED_PATHS, LOG_ENTRY_TYPES, normalizeLookupUrl } from '@agent-registry/spec';
 
 import type { AppEnv } from '../context.ts';
 import { worstStatus } from '../db/rows.ts';
@@ -107,7 +107,56 @@ const CheckpointSchema = z
   })
   .openapi('LogCheckpoint');
 
+const RegistryInfoSchema = z
+  .object({
+    environment: z.string(),
+    root_public_jwk: z
+      .object({ kty: z.literal('OKP'), crv: z.literal('Ed25519'), x: z.string() })
+      .nullable(),
+    feed: z.object({
+      jws: z.string(),
+      json: z.string(),
+      status: z.string(),
+      jwks: z.string(),
+      checkpoint_latest: z.string(),
+    }),
+    note: z.string(),
+  })
+  .openapi('RegistryInfo');
+
 export function registerPublicRoutes(app: OpenAPIHono<AppEnv>): void {
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/registry-info',
+      tags: ['public'],
+      description:
+        'Where the feed lives and which root key signs it. Pin the root key out-of-band in production.',
+      responses: { 200: jsonContent(RegistryInfoSchema, 'Registry information') },
+    }),
+    (c) => {
+      const config = c.get('config');
+      return c.json(
+        {
+          environment: config.environment,
+          root_public_jwk:
+            config.rootPublicJwk === null
+              ? null
+              : { kty: 'OKP' as const, crv: 'Ed25519' as const, x: config.rootPublicJwk.x },
+          feed: {
+            jws: FEED_PATHS.jws,
+            json: FEED_PATHS.json,
+            status: FEED_PATHS.status,
+            jwks: FEED_PATHS.jwks,
+            checkpoint_latest: FEED_PATHS.checkpointLatest,
+          },
+          note: 'For verifiers, copy the root key from published documentation rather than trusting this response.',
+        },
+        200,
+      );
+    },
+  );
+
   app.openapi(
     createRoute({
       method: 'get',
