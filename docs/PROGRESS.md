@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-09-24 (session 2, after M5)_
+_Last updated: 2026-09-24 (session 2, after M7)_
 
 Mode: **local-first, autonomous** (founder, 2026-09-23: "do whatever you need to do… local first"). No domain, no
 hosting, no external accounts until the founder decides. See ADR-0009.
@@ -15,8 +15,31 @@ hosting, no external accounts until the founder decides. See ADR-0009.
 | M3 Feed, JWKS, transparency log | ✅ done                                                       |
 | M4 Verifier + middleware        | ✅ done                                                       |
 | M5 Web app                      | ✅ done                                                       |
-| M6 Hardening                    | ⏳ next                                                       |
-| M7 Deploy                       | ⬜ prepared only (no accounts)                                |
+| M6 Hardening                    | ✅ done                                                       |
+| M7 Deploy                       | ✅ prepared — waits on accounts/domain (MANUAL_STEPS)         |
+
+## M7 — prepared (deploy waits on the founder)
+
+- Wrangler `staging`/`production` environments (separate D1/R2/secrets/OAuth/Access; no public Worker route, no
+  workers.dev), Pages project config with service bindings, `_routes.json` (anchored API paths).
+- Production topology (ADR-0011): app + API on one origin; feed from an R2 custom domain via the CDN so relying-party
+  polling costs no Worker requests; R2 objects carry their own `Cache-Control`.
+- Workflows: `deploy` (main → staging, tag → production; migrations, Worker, Pages, smoke test; skips itself until
+  configured), `backup` (daily D1 export → private R2), `release` (Changesets + npm provenance; skips until enabled).
+- `tools/ops`: `check-deploy-config` (refuses REPLACE_ME), `smoke` (dogfoods the verifier; dry-run locally: all
+  checks pass except the two that must fail outside production), `restore-drill`.
+- `docs/MANUAL_STEPS.md` rewritten as a zero-to-production guide (13 sections, exact commands from the installed
+  wrangler's own help). README polished.
+- Verified offline: `wrangler deploy --dry-run --env production` bundles (211 KiB gzip); Pages Functions build.
+
+## M6 — done
+
+- Hardening fixes: streaming body limit (chunked bypass), malformed JSON → 400 (was 500), admin bootstrap by
+  immutable GitHub id (username re-registration takeover; demotion; audited).
+- Feed-signing CPU measured (≈3.7 ms / 1,000 agents) → Free-plan budget ≈1,500 agents in-request, warning logged.
+- Backups (GitHub Actions → private R2) + restore drill **passed**; runbooks: restore, incident response.
+- SECURITY.md, DRAFT policies (verification, privacy, terms, abuse — need legal review), `docs/SECURITY_CHECKLIST.md`
+  (every brief §8 item with evidence; accepted risks R-01…R-09).
 
 ## M5 — done
 

@@ -168,13 +168,13 @@ flowchart TB
 - The feed embeds the latest checkpoint so verifiers can bind feed state to log state.
 - Public API speaks in `seq` + `root_hash` so a Merkle tree (RFC 9162-style) can replace the chain later (ADR-0006).
 
-## 6. Deployment topology
+## 6. Deployment topology (ADR-0011)
 
-| Env        | Worker                 | D1                       | R2                 | Web           | Domain                                      |
-| ---------- | ---------------------- | ------------------------ | ------------------ | ------------- | ------------------------------------------- |
-| local      | `wrangler dev`         | local SQLite (Miniflare) | local              | `vite dev`    | localhost                                   |
-| staging    | `registry-api-staging` | `registry-staging`       | `registry-staging` | Pages preview | `staging.<domain>`                          |
-| production | `registry-api`         | `registry-prod`          | `registry-prod`    | Pages prod    | `<domain>`, `api.<domain>`, `feed.<domain>` |
+| Env        | App + API origin                                                                 | Feed origin (CDN)                                  | Worker                                      | D1                 | R2                                                          |
+| ---------- | -------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------- | ------------------ | ----------------------------------------------------------- |
+| local      | `http://localhost:5173` (Vite proxies `/v1`, `/feed`, `/log/v1`, `/.well-known`) | same (Worker serves R2 objects)                    | `wrangler dev` :8787                        | local              | local                                                       |
+| staging    | `https://staging.<domain>` (Pages → service binding)                             | `https://feed.staging.<domain>` (R2 custom domain) | `registry-api-staging` (no public route)    | `registry-staging` | `registry-feed-staging`                                     |
+| production | `https://<domain>`                                                               | `https://feed.<domain>`                            | `registry-api-production` (no public route) | `registry-prod`    | `registry-feed-prod`; backups in private `registry-backups` |
 
 ## 7. Free-tier budget (verified 2026-09-23, see ADR-0004)
 
