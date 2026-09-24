@@ -38,6 +38,7 @@ const ROUTES: readonly Route[] = [
   },
   { pattern: '/log', guard: 'public', render: () => <LogPage /> },
   { pattern: '/spec', guard: 'public', render: () => <SpecPage /> },
+  { pattern: '/about', guard: 'public', render: () => <SpecPage /> },
   { pattern: '/report', guard: 'public', render: () => <ReportPage /> },
   { pattern: '/login', guard: 'public', render: () => <LoginPage /> },
   { pattern: '/dashboard', guard: 'user', render: () => <DashboardPage /> },
@@ -102,7 +103,7 @@ function Header() {
   const nav: [string, string, boolean?][] = [
     ['/directory', 'Directory'],
     ['/log', 'Transparency log', true],
-    ['/spec', 'How it works', true],
+    ['/about', 'How it works', true],
   ];
   if (me !== null) nav.push(['/dashboard', 'Dashboard']);
   if (me?.user.role === 'admin') nav.push(['/admin', 'Admin']);
@@ -168,7 +169,7 @@ export function App() {
         <div className="container footer-row">
           <span>Agent Registry — a neutral registry of the companies behind AI agents.</span>
           <nav aria-label="Footer">
-            <Link to="/spec">How it works</Link>
+            <Link to="/about">How it works</Link>
             <Link to="/log">Transparency log</Link>
             <Link to="/report">Report abuse</Link>
             <a href="/v1/openapi.json">API</a>

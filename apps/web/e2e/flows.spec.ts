@@ -127,7 +127,7 @@ test('the transparency log verifies in the browser', async ({ page, request }) =
 
 test('public pages are accessible and served with a strict CSP', async ({ page }) => {
   const problems = watchConsole(page);
-  for (const path of ['/', '/directory', '/spec', '/login', '/report']) {
+  for (const path of ['/', '/directory', '/about', '/login', '/report']) {
     const response = await page.goto(path);
     expect(response?.headers()['content-security-policy']).toContain("script-src 'self'");
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -138,7 +138,7 @@ test('public pages are accessible and served with a strict CSP', async ({ page }
 
 test('public pages stay accessible in dark mode', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  for (const path of ['/', '/directory', '/spec', '/login', '/report', '/log']) {
+  for (const path of ['/', '/directory', '/about', '/login', '/report', '/log']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expectAccessible(page);

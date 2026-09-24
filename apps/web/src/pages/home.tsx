@@ -58,7 +58,10 @@ export function HomePage() {
               Browse the directory
             </Link>
           </div>
-          <p className="hero__note">Free for agent builders. Open-source verifier for servers.</p>
+          <p className="hero__note">
+            Free for agent builders. Open-source verifier for servers.{' '}
+            <Link to="/about">New here? Read the 5-minute guide →</Link>
+          </p>
         </div>
         <VerificationPreview />
       </div>
