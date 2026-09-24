@@ -9,3 +9,8 @@ savePrefix: ''
 engineStrict: true
 # Supply-chain hygiene: don't adopt a release until it has been public for 24 h (minutes).
 minimumReleaseAge: 1440
+# Dependency install scripts are blocked by default. Allow only these (they fetch platform binaries):
+#   esbuild — bundler used by Vite/Wrangler; workerd — Cloudflare's local Workers runtime.
+allowBuilds:
+  esbuild: true
+  workerd: true

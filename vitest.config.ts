@@ -5,7 +5,7 @@ export default defineConfig({
     projects: ['apps/*', 'packages/*', 'examples/*', 'tools/*'],
     coverage: {
       provider: 'v8',
-      include: ['apps/*/src/**', 'packages/*/src/**', 'tools/*/src/**'],
+      include: ['packages/*/src/**', 'tools/*/src/**'],
       exclude: [
         '**/*.test.ts',
         '**/*.test-helpers.ts',
@@ -14,7 +14,8 @@ export default defineConfig({
         'tools/keys/src/cli.ts',
       ],
       reporter: ['text', 'html', 'lcov'],
-      // Trust-critical packages must keep ≥95% line coverage (CLAUDE.md).
+      // Trust-critical packages must keep ≥95% line coverage (CLAUDE.md). Workers-pool projects
+      // (registry-api) cannot use V8 coverage inside workerd; `pnpm test:coverage` runs them separately.
       thresholds: {
         'packages/spec/src/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'packages/crypto/src/**': { lines: 95, functions: 95, branches: 90, statements: 95 },

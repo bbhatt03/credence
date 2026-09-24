@@ -1,7 +1,7 @@
 import { base64url } from 'jose';
 
 const encoder = new TextEncoder();
-const strictDecoder = new TextDecoder('utf-8', { fatal: true });
+const strictDecoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: false });
 
 /** UTF-8 encode a string. */
 export function utf8Encode(value: string): Uint8Array {
