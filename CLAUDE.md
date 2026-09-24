@@ -105,3 +105,14 @@ pnpm setup:hooks             # point git at .githooks (gitleaks + lint + convent
 - Feed: compact JWS, `alg: EdDSA`, `typ: agent-feed+jws`, JCS payload, strictly increasing `serial`, `expires_at`.
 - Keys: offline Ed25519 **root** certifies online Ed25519 **feed** keys; verifier pins root; active + next keys.
 - Transparency log: `entry_hash = SHA-256(prev_hash || JCS(entry))`, daily signed checkpoint; Merkle-ready API.
+
+## Current state (2026-09-24)
+
+- M0–M6 built and tested locally; M7 deploy fully prepared (waits on accounts/domain — `docs/MANUAL_STEPS.md`);
+  M8 designed (`packages/signer/README.md`). Mode: local-first, decisions delegated (ADR-0009).
+- Daily commands: `pnpm setup:local` (dev keys + local D1), `pnpm dev` (API :8787 + web :5173), `pnpm check`,
+  `pnpm test:coverage`, `pnpm --filter @agent-registry/web e2e`, `node tools/ops/restore-drill.ts`.
+- Workers tests run inside workerd (`workerd/*` vitest projects, no V8 coverage there).
+- Relative imports use `.ts` extensions (Node runs the tools directly; `tsc` rewrites on build).
+- Admins are bootstrapped by numeric GitHub id (`ADMIN_GITHUB_IDS`), never by username.
+- When scripting edits, assert that the anchor text exists — prettier reflows files and silent misses happened.

@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-09-24 (session 2, after M7)_
+_Last updated: 2026-09-24 (session 2, all milestones M0–M8 complete locally)_
 
 Mode: **local-first, autonomous** (founder, 2026-09-23: "do whatever you need to do… local first"). No domain, no
 hosting, no external accounts until the founder decides. See ADR-0009.
@@ -17,6 +17,13 @@ hosting, no external accounts until the founder decides. See ADR-0009.
 | M5 Web app                      | ✅ done                                                       |
 | M6 Hardening                    | ✅ done                                                       |
 | M7 Deploy                       | ✅ prepared — waits on accounts/domain (MANUAL_STEPS)         |
+| M8 Later (design only)          | ✅ design written (`packages/signer`)                         |
+
+## M8 — design written
+
+- `packages/signer`: typed interfaces (signer, request-signature verifier, feed v2 key thumbprints) and a design
+  README: Web Bot Auth / RFC 9421 flow, registry integration (key directories, feed v2, registry-hosted directories
+  per draft-singh-webbotauth-hosted-directories, log entry types), ID-JAG issuer notes, open questions.
 
 ## M7 — prepared (deploy waits on the founder)
 
