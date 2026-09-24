@@ -143,7 +143,11 @@ importers:
         specifier: 4.13.8
         version: 4.13.8
 
-  packages/signer: {}
+  packages/signer:
+    dependencies:
+      '@agent-registry/verifier':
+        specifier: workspace:*
+        version: link:../verifier
 
   packages/spec:
     devDependencies:

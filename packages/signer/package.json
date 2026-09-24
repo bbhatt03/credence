@@ -9,5 +9,9 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
+  },
+  "description": "DESIGN ONLY: interfaces for a Web Bot Auth (RFC 9421) request-signing SDK backed by the registry.",
+  "dependencies": {
+    "@agent-registry/verifier": "workspace:*"
   }
 }
