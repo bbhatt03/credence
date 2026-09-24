@@ -60,7 +60,12 @@ Use the stack as specified, with these budget rules:
   24 h, so the free plan comfortably covers ~800 agents; beyond that, raise the batch size on Workers Paid.
 - The feed is republished after every successful mutation (via `waitUntil`) and by the `*/5` cron when dirty or
   within 25 % of expiry. A D1 lease admits one publisher at a time; a change counter keeps concurrent changes dirty.
-- Feed signing CPU is dominated by building/canonicalizing the agent list; a benchmark is part of M6 hardening.
+- **Measured (M6, `node packages/crypto/scripts/bench-feed-signing.ts`, Node 24 / V8, Apple silicon):** validate +
+  RFC 8785 canonicalize + Ed25519 sign costs ≈ **0.6 ms @ 100, 3.8 ms @ 1,000, 9.2 ms @ 2,500, 18 ms @ 5,000,
+  37 ms @ 10,000 agents** (≈ 400 KiB per 1,000 agents). With row mapping, the human-readable mirror and hashing,
+  publishing inside one Free-plan invocation is safe up to roughly **1,500 agents**; the publisher logs
+  `feed.near_cpu_budget` above that. Options beyond it, in order: Workers Paid ($5/month, 30 s CPU — founder
+  approval required), sharding the feed by host, delta feeds.
 
 ## Consequences
 

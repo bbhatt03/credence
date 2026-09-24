@@ -22,6 +22,11 @@ import { buildJwks, loadFeedKeys, syncSigningKeys, type FeedKeys } from './signi
 
 /** Revoked entries stay in the feed this long so verifiers with cached state learn about them. */
 export const REVOKED_RETENTION_MS = 30 * DAY_MS;
+/**
+ * Above this many agents, signing the feed inside a request risks the Workers Free 10 ms CPU limit
+ * (measured ≈ 3.7 ms per 1,000 agents for validate + JCS + sign; ADR-0004 addendum).
+ */
+export const FREE_PLAN_AGENT_BUDGET = 1500;
 /** A publisher holds the lease at most this long. */
 const LEASE_MS = 60_000;
 
@@ -172,6 +177,12 @@ export async function publishFeed(
       .prepare('SELECT seq, entry_hash FROM log_entries ORDER BY seq DESC LIMIT 1')
       .first<{ seq: number; entry_hash: string }>();
     const agents = await selectFeedAgents(db, now);
+    if (agents.length > FREE_PLAN_AGENT_BUDGET) {
+      deps.logger.log('warn', 'feed.near_cpu_budget', {
+        agents: agents.length,
+        budget: FREE_PLAN_AGENT_BUDGET,
+      });
+    }
     const serialRow = await db
       .prepare('UPDATE feed_state SET serial = serial + 1 WHERE id = 1 RETURNING serial')
       .first<{ serial: number }>();
