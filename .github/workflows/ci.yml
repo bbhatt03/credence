@@ -34,7 +34,7 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test
+      - run: pnpm test:coverage
       - name: Dependency audit (fail on high/critical)
         if: matrix.node == 24
         run: pnpm audit --audit-level high

@@ -6,9 +6,21 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['apps/*/src/**', 'packages/*/src/**', 'tools/*/src/**'],
-      exclude: ['**/*.test.ts', '**/*.test-helpers.ts', '**/*.d.ts'],
+      exclude: [
+        '**/*.test.ts',
+        '**/*.test-helpers.ts',
+        '**/*.d.ts',
+        // Thin process glue, exercised by subprocess tests (tools/keys/src/cli.test.ts).
+        'tools/keys/src/cli.ts',
+      ],
       reporter: ['text', 'html', 'lcov'],
-      // Per-package ≥95% thresholds for spec, crypto and verifier are enforced from M1 (CLAUDE.md).
+      // Trust-critical packages must keep ≥95% line coverage (CLAUDE.md).
+      thresholds: {
+        'packages/spec/src/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
+        'packages/crypto/src/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
+        'packages/verifier/src/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
+        'tools/keys/src/**': { lines: 90, functions: 90, branches: 85, statements: 90 },
+      },
     },
   },
 });
