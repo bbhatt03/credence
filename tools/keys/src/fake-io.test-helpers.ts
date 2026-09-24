@@ -56,6 +56,15 @@ export class FakeIo implements Io {
     return this.envVars[name];
   }
 
+  readonly responses = new Map<string, () => Response>();
+
+  fetch(url: string): Promise<Response> {
+    const make = this.responses.get(url);
+    return Promise.resolve(
+      make === undefined ? new Response('not found', { status: 404 }) : make(),
+    );
+  }
+
   put(path: string, content: string): void {
     this.files.set(path, { content, mode: 0o644 });
   }

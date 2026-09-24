@@ -18,9 +18,11 @@ import { registerAuthRoutes } from './routes/auth.ts';
 import { registerCompanyRoutes } from './routes/company.ts';
 import { registerDevRoutes } from './routes/dev.ts';
 import { registerDomainRoutes } from './routes/domains.ts';
+import { registerFeedObjectRoutes } from './routes/feed-objects.ts';
 import { registerOrgRoutes } from './routes/orgs.ts';
 import { registerPublicRoutes } from './routes/public.ts';
 import { registerRevocationRoutes } from './routes/revocations.ts';
+import { publishFeed } from './services/feed.ts';
 
 export interface CreateAppOptions {
   readonly depsFactory?: DepsFactory;
@@ -102,6 +104,39 @@ export function createApp(options: CreateAppOptions = {}): OpenAPIHono<AppEnv> {
   });
 
   app.use('/v1/*', csrfProtection);
+
+  // After any successful mutation, publish the feed if the change made it dirty. Runs after the
+  // response via waitUntil in production; inline where no execution context exists (tests).
+  app.use(
+    '/v1/*',
+    createMiddleware<AppEnv>(async (c, next) => {
+      await next();
+      if (c.req.method === 'GET' || c.res.status >= 400) {
+        return;
+      }
+      const deps = c.get('deps');
+      const task = publishFeed(c.env, c.get('config'), deps).then(
+        () => undefined,
+        (error: unknown) => {
+          deps.logger.log('error', 'feed.publish_failed', { error });
+        },
+      );
+      let waitUntil: ((promise: Promise<unknown>) => void) | undefined;
+      try {
+        const executionCtx = c.executionCtx;
+        waitUntil = (promise) => {
+          executionCtx.waitUntil(promise);
+        };
+      } catch {
+        waitUntil = undefined; // no execution context (e.g. app.request in tests)
+      }
+      if (waitUntil === undefined) {
+        await task;
+      } else {
+        waitUntil(task);
+      }
+    }),
+  );
   for (const path of [
     '/v1/orgs/:orgId/agents',
     '/v1/orgs/:orgId/domain-verifications/:id/check',
@@ -121,6 +156,7 @@ export function createApp(options: CreateAppOptions = {}): OpenAPIHono<AppEnv> {
   registerRevocationRoutes(app);
   registerAdminRoutes(app);
   registerPublicRoutes(app);
+  registerFeedObjectRoutes(app);
 
   app.openAPIRegistry.registerComponent('securitySchemes', 'session', {
     type: 'apiKey',

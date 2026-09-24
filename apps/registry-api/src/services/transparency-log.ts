@@ -20,7 +20,9 @@ const MAX_ATTEMPTS = 5;
 
 /** Statement that marks the feed as needing regeneration. */
 export function markFeedDirtyStatement(db: D1Database): D1PreparedStatement {
-  return db.prepare('UPDATE feed_state SET dirty = 1 WHERE id = 1');
+  return db.prepare(
+    'UPDATE feed_state SET dirty = 1, change_counter = change_counter + 1 WHERE id = 1',
+  );
 }
 
 function isLogConflict(error: unknown): boolean {

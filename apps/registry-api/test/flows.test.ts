@@ -139,7 +139,9 @@ describe('builder → admin lifecycle', () => {
     // The transparency log recorded every trust-relevant change and its chain verifies.
     const records = await logRecords();
     const types = records.map((record) => (record.entry as { type: string }).type);
+    // The first feed publication activates the configured key and logs it.
     expect(types).toEqual([
+      'key_rotation',
       'level_changed',
       'agent_registered',
       'level_changed',
@@ -148,7 +150,7 @@ describe('builder → admin lifecycle', () => {
       'revocation',
     ]);
     const head = await verifyChain(records);
-    expect(head?.seq).toBe(6);
+    expect(head?.seq).toBe(7);
     // Log entries contain ids and codes only — never emails or legal names.
     expect(JSON.stringify(records)).not.toMatch(/abuse@acme|Acme Inc/);
 
@@ -181,11 +183,14 @@ describe('builder → admin lifecycle', () => {
       ]),
     );
 
-    // Feed marked for regeneration.
-    const feed = await env.DB.prepare('SELECT dirty FROM feed_state WHERE id = 1').first<{
+    // Every change was published: the feed is clean and served.
+    const feed = await env.DB.prepare('SELECT dirty, serial FROM feed_state WHERE id = 1').first<{
       dirty: number;
+      serial: number;
     }>();
-    expect(feed?.dirty).toBe(1);
+    expect(feed?.dirty).toBe(0);
+    expect(feed?.serial).toBeGreaterThan(0);
+    expect((await h.request('/feed/v1/agents.jws')).status).toBe(200);
   });
 
   it('manages members and protects the last owner', async () => {

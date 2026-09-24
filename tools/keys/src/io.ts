@@ -11,6 +11,8 @@ export interface Io {
   /** Read a secret without echoing it. */
   readSecret(prompt: string): Promise<string>;
   env(name: string): string | undefined;
+  /** HTTP GET for the audit commands (log:fetch, feed:verify). */
+  fetch(url: string): Promise<Response>;
 }
 
 /** Error with a message safe to print to the operator (never contains key material). */

@@ -10,6 +10,7 @@ import {
   toKeyedPublicJwk,
   verifyChain,
   verifyCheckpoint,
+  verifyFeed,
   verifyFeedKeyCertification,
   type ChainRecord,
 } from '@agent-registry/crypto';
@@ -279,4 +280,89 @@ function quote(value: string): string {
     throw new ToolError('dotenv values must not contain single quotes or newlines');
   }
   return `'${value}'`;
+}
+
+async function getOk(io: Io, url: string): Promise<Response> {
+  const response = await io.fetch(url);
+  if (!response.ok) {
+    throw new ToolError(`GET ${url} → HTTP ${String(response.status)}`);
+  }
+  return response;
+}
+
+function apiBase(api: string): string {
+  const base = api.replace(/\/+$/, '');
+  if (!/^https?:\/\/[^/]+$/.test(base)) {
+    throw new ToolError(
+      '--api must be an origin such as https://registry.example or http://127.0.0.1:8787',
+    );
+  }
+  return base;
+}
+
+/** Download the public transparency log (as ChainRecords), the latest checkpoint and the JWKS. */
+export async function logFetch(io: Io, options: { api: string; out: string }): Promise<void> {
+  const base = apiBase(options.api);
+  const records: ChainRecord[] = [];
+  let after = 0;
+  for (let page = 0; page < 10_000; page += 1) {
+    const body = (await (
+      await getOk(io, `${base}/v1/log/entries?after_seq=${String(after)}&limit=500`)
+    ).json()) as {
+      items: (Record<string, unknown> & { prev_hash: string; entry_hash: string })[];
+      next_after_seq: number | null;
+    };
+    for (const { prev_hash: prevHash, entry_hash: entryHash, ...entry } of body.items) {
+      records.push({ entry, prev_hash: prevHash, entry_hash: entryHash });
+    }
+    if (body.next_after_seq === null) {
+      break;
+    }
+    after = body.next_after_seq;
+  }
+  const checkpoint = await (await getOk(io, `${base}/log/v1/checkpoints/latest.jws`)).text();
+  const jwks = await (await getOk(io, `${base}/.well-known/jwks.json`)).text();
+  io.writeReplace(joinPath(options.out, 'records.json'), json(records), PUBLIC_FILE_MODE);
+  io.writeReplace(
+    joinPath(options.out, 'checkpoint.jws'),
+    `${checkpoint.trim()}\n`,
+    PUBLIC_FILE_MODE,
+  );
+  io.writeReplace(joinPath(options.out, 'jwks.json'), `${jwks.trim()}\n`, PUBLIC_FILE_MODE);
+  io.out(
+    `Fetched ${String(records.length)} log entries, latest checkpoint and JWKS into ${options.out}`,
+  );
+}
+
+/** Fetch the live feed and verify it: root → JWKS certification → feed signature → schema → freshness. */
+export async function feedVerify(
+  io: Io,
+  options: { api: string; rootPublic: string },
+): Promise<void> {
+  const base = apiBase(options.api);
+  const rootPublicJwk = parsePublicJwk(readJson(io, options.rootPublic));
+  const jws = (await (await getOk(io, `${base}/feed/v1/agents.jws`)).text()).trim();
+  const jwks = parseFeedJwks(await (await getOk(io, `${base}/.well-known/jwks.json`)).json());
+  if (!jwks.ok) {
+    throw new ToolError(`invalid JWKS: ${jwks.error.path} ${jwks.error.message}`);
+  }
+  const kid = decodeProtocolHeader(jws).kid;
+  const certification = jwks.value.certifications[kid];
+  if (certification === undefined) {
+    throw new ToolError(`feed key ${kid} is not in the JWKS`);
+  }
+  const now = io.now();
+  const cert = await verifyFeedKeyCertification(certification, { rootPublicJwk, now });
+  const feed = await verifyFeed(jws, cert.jwk);
+  if (Date.parse(feed.expires_at) <= now.getTime()) {
+    throw new ToolError(`feed serial ${String(feed.serial)} expired at ${feed.expires_at}`);
+  }
+  const counts = { active: 0, suspended: 0, revoked: 0 };
+  for (const agent of feed.agents) {
+    counts[agent.status] += 1;
+  }
+  io.out(
+    `OK: feed serial ${String(feed.serial)} signed by ${kid}, issued ${feed.issued_at}, expires ${feed.expires_at}; ` +
+      `${String(feed.agents.length)} agents (${String(counts.active)} active, ${String(counts.suspended)} suspended, ${String(counts.revoked)} revoked)`,
+  );
 }

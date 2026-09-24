@@ -34,6 +34,7 @@ export interface AgentRow {
   readonly cimd_changed_at: string | null;
   readonly status: Status;
   readonly revoked_at: string | null;
+  readonly system_suspension_reason: 'cimd_unreachable' | 'domain_lapsed' | null;
   readonly created_by: string;
   readonly created_at: string;
   readonly updated_at: string;

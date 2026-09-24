@@ -12,6 +12,8 @@ import {
   devSetup,
   feedCertify,
   feedGenerate,
+  feedVerify,
+  logFetch,
   logVerify,
   mergeDotenv,
   revokeKeys,
@@ -332,5 +334,118 @@ describe('dev:setup and dotenv merging', () => {
     expect(() => mergeDotenv('', { A: "it's" })).toThrow(ToolError);
     expect(() => mergeDotenv('', { A: 'a\nb' })).toThrow(ToolError);
     expect(mergeDotenv('# comment\nA=1\n', { A: 'x', B: 'y' })).toBe("# comment\nA='x'\nB='y'\n");
+  });
+});
+
+describe('log:fetch and feed:verify', () => {
+  const API = 'http://127.0.0.1:8787';
+
+  function serveVectors(io: FakeIo): void {
+    const records = JSON.parse(vector('log-records.json')) as {
+      entry: Record<string, unknown>;
+      prev_hash: string;
+      entry_hash: string;
+    }[];
+    const items = records.map((record) => ({
+      ...record.entry,
+      prev_hash: record.prev_hash,
+      entry_hash: record.entry_hash,
+    }));
+    io.responses.set(`${API}/v1/log/entries?after_seq=0&limit=500`, () =>
+      Response.json({ items: items.slice(0, 2), next_after_seq: 2 }),
+    );
+    io.responses.set(`${API}/v1/log/entries?after_seq=2&limit=500`, () =>
+      Response.json({ items: items.slice(2), next_after_seq: null }),
+    );
+    io.responses.set(
+      `${API}/log/v1/checkpoints/latest.jws`,
+      () => new Response(vector('checkpoint.jws')),
+    );
+    io.responses.set(`${API}/.well-known/jwks.json`, () => new Response(vector('jwks.json')));
+    io.responses.set(`${API}/feed/v1/agents.jws`, () => new Response(vector('feed-valid.jws')));
+    io.put('/root.json', vector('root.public.json'));
+  }
+
+  it('downloads the paged log and verifies it end to end', async () => {
+    const io = new FakeIo();
+    serveVectors(io);
+
+    await logFetch(io, { api: `${API}/`, out: '/audit' });
+    await logVerify(io, {
+      records: '/audit/records.json',
+      checkpoint: '/audit/checkpoint.jws',
+      jwks: '/audit/jwks.json',
+      rootPublic: '/root.json',
+    });
+
+    expect(io.lines[0]).toMatch(/Fetched 4 log entries/);
+    expect(io.lines[1]).toMatch(/^OK: 4 entries verified/);
+  });
+
+  it('verifies the live feed back to the pinned root', async () => {
+    const io = new FakeIo();
+    serveVectors(io);
+
+    await feedVerify(io, { api: API, rootPublic: '/root.json' });
+
+    expect(io.lines[0]).toMatch(
+      /^OK: feed serial 42 signed by .* 4 agents \(2 active, 1 suspended, 1 revoked\)/,
+    );
+  });
+
+  it.each([
+    [
+      'expired feed',
+      (io: FakeIo) => {
+        io.clock = new Date('2026-06-03T00:00:00Z');
+      },
+      /expired/,
+    ],
+    [
+      'tampered feed',
+      (io: FakeIo) =>
+        io.responses.set(
+          `${API}/feed/v1/agents.jws`,
+          () => new Response(vector('feed-tampered.jws')),
+        ),
+      /signature verification failed/,
+    ],
+    [
+      'uncertified key',
+      (io: FakeIo) =>
+        io.responses.set(
+          `${API}/feed/v1/agents.jws`,
+          () => new Response(vector('feed-uncertified-key.jws')),
+        ),
+      /not in the JWKS/,
+    ],
+    [
+      'wrong root',
+      (io: FakeIo) => {
+        io.put('/root.json', vector('attacker.public.json'));
+      },
+      /kid does not match/,
+    ],
+    [
+      'bad JWKS',
+      (io: FakeIo) =>
+        io.responses.set(`${API}/.well-known/jwks.json`, () => Response.json({ keys: [] })),
+      /invalid JWKS/,
+    ],
+    ['HTTP error', (io: FakeIo) => io.responses.delete(`${API}/feed/v1/agents.jws`), /HTTP 404/],
+  ])('feed:verify rejects %s', async (_label, mutate, message) => {
+    const io = new FakeIo();
+    serveVectors(io);
+    mutate(io);
+
+    expect(await rejection(feedVerify(io, { api: API, rootPublic: '/root.json' }))).toMatch(
+      message,
+    );
+  });
+
+  it('rejects non-origin API URLs', async () => {
+    expect(
+      await rejection(logFetch(new FakeIo(), { api: 'http://127.0.0.1:8787/v1', out: '/x' })),
+    ).toMatch(/--api must be an origin/);
   });
 });

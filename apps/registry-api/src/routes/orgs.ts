@@ -8,6 +8,7 @@ import { ApiError } from '../lib/problem.ts';
 import { enforceRateLimit, RATE_LIMITS } from '../lib/rate-limit.ts';
 import { iso } from '../lib/time.ts';
 import { auditStatement } from '../services/audit.ts';
+import { markFeedDirtyStatement } from '../services/transparency-log.ts';
 import {
   errorResponses,
   jsonBody,
@@ -139,7 +140,7 @@ export function registerOrgRoutes(app: OpenAPIHono<AppEnv>): void {
           target: orgId,
           ipHash: c.get('ipHash'),
         }),
-        db.prepare('UPDATE feed_state SET dirty = 1 WHERE id = 1'),
+        markFeedDirtyStatement(db),
       ]);
       return c.json(toOrgDto(await getOrg(db, orgId), 'owner'), 200);
     },

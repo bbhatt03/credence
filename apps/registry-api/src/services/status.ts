@@ -14,12 +14,17 @@ import { commitWithLog } from './transparency-log.ts';
 export type ReasonCode =
   'key_compromise' | 'builder_request' | 'policy_violation' | 'abuse' | 'domain_lost' | 'other';
 
+export type SystemSuspensionReason = 'cimd_unreachable' | 'domain_lapsed';
+
 export interface StatusChange {
   readonly to: Status;
   readonly reasonCode: ReasonCode;
   readonly note: string | null;
-  readonly actorId: string;
+  /** null = the registry itself (cron re-checks). */
+  readonly actorId: string | null;
   readonly ipHash: string | null;
+  /** Set for automatic suspensions so they can be lifted automatically; null otherwise. */
+  readonly systemReason?: SystemSuspensionReason | null;
 }
 
 function assertTransition(current: Status, to: Status): void {
@@ -40,14 +45,21 @@ export async function changeAgentStatus(
   assertTransition(agent.status, change.to);
   const now = iso(deps.now());
   const revoking = change.to === 'revoked';
+  if (revoking && change.actorId === null) {
+    throw new ApiError('internal', 'revocations require a human actor');
+  }
   const ids = { nowMs: () => deps.now().getTime(), randomBytes: deps.randomBytes };
+  // Only automatic suspensions carry a system reason; any other change clears it.
+  const systemReason = change.to === 'suspended' ? (change.systemReason ?? null) : null;
   await commitWithLog(
     db,
     deps,
     () => [
       db
-        .prepare('UPDATE agents SET status = ?1, revoked_at = ?2, updated_at = ?3 WHERE id = ?4')
-        .bind(change.to, revoking ? now : null, now, agent.id),
+        .prepare(
+          'UPDATE agents SET status = ?1, revoked_at = ?2, system_suspension_reason = ?3, updated_at = ?4 WHERE id = ?5',
+        )
+        .bind(change.to, revoking ? now : null, systemReason, now, agent.id),
       ...(revoking
         ? [
             db
@@ -103,6 +115,9 @@ export async function changeOrgStatus(
   assertTransition(org.status, change.to);
   const now = iso(deps.now());
   const revoking = change.to === 'revoked';
+  if (revoking && change.actorId === null) {
+    throw new ApiError('internal', 'revocations require a human actor');
+  }
   const ids = { nowMs: () => deps.now().getTime(), randomBytes: deps.randomBytes };
   await commitWithLog(
     db,

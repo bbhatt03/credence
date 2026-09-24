@@ -18,6 +18,8 @@ import {
   devSetup,
   feedCertify,
   feedGenerate,
+  feedVerify,
+  logFetch,
   logVerify,
   revokeKeys,
   rootGenerate,
@@ -32,6 +34,8 @@ const USAGE = `Usage: keys <command> [options]
   cert:verify   --root-public <file> --cert <cert.jws> [--at ISO]
   revoke        --root <root.private.jwe> --kid <kid> [--kid <kid>...] --out <file>
   log:verify    --records <records.json> --checkpoint <checkpoint.jws> --jwks <jwks.json> --root-public <file>
+  log:fetch     --api <base-url> --out <dir>                 Download log records, latest checkpoint and JWKS
+  feed:verify   --api <base-url> --root-public <file>        Fetch the live feed and verify it back to the root
   dev:setup     [--dev-vars apps/registry-api/.dev.vars]     Throwaway DEV keys for local development
 
 Passphrase: prompted (hidden) or read from ROOT_KEY_PASSPHRASE.`;
@@ -69,6 +73,7 @@ const nodeIo: Io = {
   now: () => new Date(),
   readSecret,
   env: (name) => process.env[name],
+  fetch: (url) => fetch(url, { signal: AbortSignal.timeout(15_000) }),
 };
 
 function required(value: string | undefined, flag: string): string {
@@ -96,6 +101,7 @@ async function main(argv: readonly string[]): Promise<void> {
       checkpoint: { type: 'string' },
       jwks: { type: 'string' },
       'dev-vars': { type: 'string' },
+      api: { type: 'string' },
     },
     strict: true,
   });
@@ -129,6 +135,16 @@ async function main(argv: readonly string[]): Promise<void> {
         records: required(values.records, 'records'),
         checkpoint: required(values.checkpoint, 'checkpoint'),
         jwks: required(values.jwks, 'jwks'),
+        rootPublic: required(values['root-public'], 'root-public'),
+      });
+    case 'log:fetch':
+      return logFetch(nodeIo, {
+        api: required(values.api, 'api'),
+        out: required(values.out, 'out'),
+      });
+    case 'feed:verify':
+      return feedVerify(nodeIo, {
+        api: required(values.api, 'api'),
         rootPublic: required(values['root-public'], 'root-public'),
       });
     case 'dev:setup':

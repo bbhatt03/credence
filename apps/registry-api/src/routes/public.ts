@@ -98,7 +98,43 @@ const LogEntrySchema = z
   })
   .openapi('LogEntry');
 
+const CheckpointSchema = z
+  .object({
+    seq: z.number().int(),
+    root_hash: z.string(),
+    signed_checkpoint: z.string(),
+    created_at: Timestamp,
+  })
+  .openapi('LogCheckpoint');
+
 export function registerPublicRoutes(app: OpenAPIHono<AppEnv>): void {
+  app.openapi(
+    createRoute({
+      method: 'get',
+      path: '/v1/log/checkpoints',
+      tags: ['public'],
+      description: 'Signed transparency-log checkpoints, newest first.',
+      request: {
+        query: z.object({
+          before_seq: z.coerce.number().int().min(1).optional(),
+          limit: z.coerce.number().int().min(1).max(100).default(20),
+        }),
+      },
+      responses: {
+        200: jsonContent(z.object({ items: z.array(CheckpointSchema) }), 'Checkpoints'),
+      },
+    }),
+    async (c) => {
+      const { before_seq: beforeSeq, limit } = c.req.valid('query');
+      const { results } = await c.env.DB.prepare(
+        'SELECT seq, root_hash, signed_checkpoint, created_at FROM log_checkpoints WHERE seq < ?1 ORDER BY seq DESC LIMIT ?2',
+      )
+        .bind(beforeSeq ?? Number.MAX_SAFE_INTEGER, limit)
+        .all<z.infer<typeof CheckpointSchema>>();
+      return c.json({ items: results }, 200);
+    },
+  );
+
   app.openapi(
     createRoute({
       method: 'get',

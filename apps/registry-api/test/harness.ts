@@ -95,6 +95,7 @@ export class MemoryLogger implements Logger {
 
 export interface Harness {
   readonly app: ReturnType<typeof createApp>;
+  readonly deps: AppDeps;
   readonly clock: FakeClock;
   readonly net: FakeNet;
   readonly logger: MemoryLogger;
@@ -124,6 +125,7 @@ export function createHarness(
   const app = createApp({ depsFactory: () => deps });
   return {
     app,
+    deps,
     clock,
     net,
     logger,
