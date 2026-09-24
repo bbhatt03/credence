@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Test / coverage
+coverage/
+playwright-report/
+test-results/
+
+# Cloudflare / Wrangler local state
+.wrangler/
+.mf/
+
+# Secrets — NEVER commit (see docs/MANUAL_STEPS.md and CLAUDE.md)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jwk
+*.private.json
+secrets/
+# Offline root key material produced by tools/keys (must stay offline)
+tools/keys/out/
+tools/keys/**/*.secret.*
+
+# Local tooling
+.tools/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
