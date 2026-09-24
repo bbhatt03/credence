@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-09-24 (session 2)_
+_Last updated: 2026-09-24 (session 2, after M2)_
 
 Mode: **local-first, autonomous** (founder, 2026-09-23: "do whatever you need to do… local first"). No domain, no
 hosting, no external accounts until the founder decides. See ADR-0009.
@@ -17,6 +17,21 @@ hosting, no external accounts until the founder decides. See ADR-0009.
 | M5 Web app                      | ⬜                                                       |
 | M6 Hardening                    | ⬜                                                       |
 | M7 Deploy                       | ⬜ prepared only (no accounts)                           |
+
+## M2 — done
+
+- D1 schema (16 tables, hashed secrets, partial unique indexes for "one verified owner per domain" and "one pending
+  company review per org"). Agent level is derived from the org (deviation from brief §6, documented in the migration).
+- Hono + `@hono/zod-openapi` API: 30+ routes, OpenAPI 3.1 at `/v1/openapi.json`, RFC 9457 errors, cursors,
+  idempotency keys, D1 rate limits, security headers, redacting JSON logger.
+- GitHub OAuth (state bound to browser + PKCE S256), server-side sessions, CSRF (Origin + HMAC token),
+  admin = role + Cloudflare Access JWT (outside dev).
+- Domain verification (DNS TXT via DoH, well-known file), CIMD validation per draft-02 with SSRF-safe fetch.
+- Company (L1) review, suspension/reinstatement, permanent revocation (org revocation cascades), abuse reports.
+- Hash-chained transparency log appended atomically with every trust-relevant change.
+- Local-first: dev login + simulated `.example`/`.test` network; verified end-to-end against real `wrangler dev`.
+- Tests: 213 in workerd (lifecycle, full authorization matrix with completeness check, CSRF, sessions, SSRF,
+  OAuth, config safety) + unit tests. Whole repo: 592 tests.
 
 ## M1 — done
 

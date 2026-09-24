@@ -83,9 +83,33 @@ Detailed steps are added in M2 (account, D1, Workers secrets), M3 (R2 — **note
 payment method even for free-tier use; you will not be charged within free limits**), M6 (Access, WAF, DNSSEC,
 HSTS), M7 (API token for CI with least privilege, custom domains).
 
-## 5. 🟡 GitHub OAuth app (M2)
+## 5. 🟡 GitHub OAuth app (optional locally; required for staging/production)
 
-Steps added in M2.
+**Why:** builders sign in with GitHub. Locally you can skip this entirely — the dev login
+(`POST /v1/dev/login`, and the "Dev sign-in" button in the web app) works without it.
+
+To try real GitHub login locally:
+
+1. GitHub → avatar → **Settings → Developer settings → OAuth Apps → New OAuth App**
+   (https://github.com/settings/applications/new).
+2. Fill in:
+   - Application name: `agent-registry (local)`
+   - Homepage URL: `http://localhost:5173`
+   - Authorization callback URL: `http://localhost:5173/v1/auth/github/callback` (must match exactly)
+   - Leave "Enable Device Flow" unchecked.
+3. **Register application** → copy the **Client ID** → **Generate a new client secret** → copy it (shown once).
+4. Add to `apps/registry-api/.dev.vars` (git-ignored):
+   ```
+   GITHUB_CLIENT_ID='Iv1....'
+   GITHUB_CLIENT_SECRET='....'
+   ```
+5. Restart `pnpm dev`. To make yourself admin, set `ADMIN_GITHUB_LOGINS` in `apps/registry-api/wrangler.jsonc`
+   `vars` to your GitHub username.
+
+For staging/production (M7) create **separate** OAuth apps whose callback URLs are the real origins, and store the
+secret with `wrangler secret put GITHUB_CLIENT_SECRET --env <env>`.
+
+- [ ] Done (optional)
 
 ## 6. 🟡 Root key ceremony (before the first staging/production deploy)
 
