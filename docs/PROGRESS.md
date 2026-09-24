@@ -19,6 +19,16 @@ hosting, no external accounts until the founder decides. See ADR-0009.
 | M7 Deploy                       | ✅ prepared — waits on accounts/domain (MANUAL_STEPS)         |
 | M8 Later (design only)          | ✅ design written (`packages/signer`)                         |
 
+## Web polish (2026-09-24)
+
+- Redesigned web app (light/dark, responsive), "?" help popovers on every form field, getting-started
+  checklist on the organization page.
+- Plain-language guide with diagrams at `/about` (`/spec` alias): problem, glossary, big picture, levels and
+  statuses, builder and server-owner steps, tour of every page, trust model, FAQ, technical spec.
+- E2E: axe on light and dark mode; runs with reduced motion.
+- Next: public demo deploy (Vercel for the site + Cloudflare workers.dev for the API) once the founder picks a
+  demo sign-in approach.
+
 ## M8 — design written
 
 - `packages/signer`: typed interfaces (signer, request-signature verifier, feed v2 key thumbprints) and a design
