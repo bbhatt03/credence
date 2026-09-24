@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { PACKAGE_NAME } from './index.js';
+import { PACKAGE_NAME } from './index.ts';
 
 describe('@agent-registry/registry-api scaffold', () => {
   it('exposes its package name', () => {
