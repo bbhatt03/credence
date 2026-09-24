@@ -1,0 +1,12 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Cloudflare Pages project. Preview deployments (branch `staging`) talk to the staging Worker,
+  // production deployments to the production Worker, via service bindings (functions/[[path]].ts).
+  "name": "agent-registry-web",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-09-01",
+  "env": {
+    "preview": { "services": [{ "binding": "API", "service": "registry-api-staging" }] },
+    "production": { "services": [{ "binding": "API", "service": "registry-api-production" }] },
+  },
+}

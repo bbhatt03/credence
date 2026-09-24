@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/v1/*", "/feed/*", "/log/v1/*", "/.well-known/jwks.json"],
+  "exclude": []
+}

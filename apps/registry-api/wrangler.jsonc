@@ -4,7 +4,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-09-01",
   "observability": { "enabled": true },
-  // Local-first defaults (ADR-0009). Staging/production blocks are filled in at M7 when a domain exists.
+  // Local development (ADR-0009). `wrangler dev` uses these.
   "vars": {
     "ENVIRONMENT": "development",
     "APP_ORIGIN": "http://localhost:5173",
@@ -24,4 +24,69 @@
   ],
   "r2_buckets": [{ "binding": "FEED_BUCKET", "bucket_name": "registry-feed-dev" }],
   "triggers": { "crons": ["*/5 * * * *", "17 3 * * *"] },
+
+  // Deployed environments. Every REPLACE_ME value is filled in from docs/MANUAL_STEPS.md; the deploy
+  // workflow refuses to deploy an environment that still contains REPLACE_ME. Secrets
+  // (SESSION_SECRET, IP_HASH_SECRET, GITHUB_CLIENT_SECRET, FEED_SIGNING_KEY, FEED_KEY_CERTIFICATION, …)
+  // are set with `wrangler secret put --env <env>` and never appear here.
+  // No public route and no workers.dev URL: the API is reachable only through the Pages project's
+  // service binding (same origin as the web app) and the cron triggers.
+  "env": {
+    "staging": {
+      "name": "registry-api-staging",
+      "workers_dev": false,
+      "preview_urls": false,
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "APP_ORIGIN": "https://staging.REPLACE_ME_DOMAIN",
+        "FEED_LIFETIME_SECONDS": "86400",
+        "ADMIN_GITHUB_IDS": "REPLACE_ME_GITHUB_ID",
+        "DEV_LOGIN_ENABLED": "false",
+        "DEV_SIMULATED_NETWORK": "false",
+        "DOH_URL": "https://cloudflare-dns.com/dns-query",
+        "GITHUB_CLIENT_ID": "REPLACE_ME_STAGING_GITHUB_CLIENT_ID",
+        "ACCESS_TEAM_DOMAIN": "REPLACE_ME_TEAM.cloudflareaccess.com",
+        "ACCESS_AUD": "REPLACE_ME_STAGING_ACCESS_AUD",
+        "ROOT_PUBLIC_JWK": "REPLACE_ME_ROOT_PUBLIC_JWK",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "registry-staging",
+          "database_id": "REPLACE_ME_STAGING_D1_ID",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "r2_buckets": [{ "binding": "FEED_BUCKET", "bucket_name": "registry-feed-staging" }],
+      "triggers": { "crons": ["*/5 * * * *", "17 3 * * *"] },
+    },
+    "production": {
+      "name": "registry-api-production",
+      "workers_dev": false,
+      "preview_urls": false,
+      "vars": {
+        "ENVIRONMENT": "production",
+        "APP_ORIGIN": "https://REPLACE_ME_DOMAIN",
+        "FEED_LIFETIME_SECONDS": "86400",
+        "ADMIN_GITHUB_IDS": "REPLACE_ME_GITHUB_ID",
+        "DEV_LOGIN_ENABLED": "false",
+        "DEV_SIMULATED_NETWORK": "false",
+        "DOH_URL": "https://cloudflare-dns.com/dns-query",
+        "GITHUB_CLIENT_ID": "REPLACE_ME_PRODUCTION_GITHUB_CLIENT_ID",
+        "ACCESS_TEAM_DOMAIN": "REPLACE_ME_TEAM.cloudflareaccess.com",
+        "ACCESS_AUD": "REPLACE_ME_PRODUCTION_ACCESS_AUD",
+        "ROOT_PUBLIC_JWK": "REPLACE_ME_ROOT_PUBLIC_JWK",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "registry-prod",
+          "database_id": "REPLACE_ME_PRODUCTION_D1_ID",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "r2_buckets": [{ "binding": "FEED_BUCKET", "bucket_name": "registry-feed-prod" }],
+      "triggers": { "crons": ["*/5 * * * *", "17 3 * * *"] },
+    },
+  },
 }

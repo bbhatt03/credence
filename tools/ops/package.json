@@ -9,6 +9,7 @@
     "restore-drill": "node restore-drill.ts"
   },
   "dependencies": {
-    "@agent-registry/crypto": "workspace:*"
+    "@agent-registry/crypto": "workspace:*",
+    "@agent-registry/verifier": "workspace:*"
   }
 }

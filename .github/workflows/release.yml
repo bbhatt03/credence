@@ -1,0 +1,56 @@
+name: release
+
+# Versions and publishes @agent-registry/spec, verifier and middleware with Changesets and npm provenance.
+# Inactive until the packages are made public (private:false) and NPM_TOKEN exists (docs/MANUAL_STEPS.md §11).
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - name: Skip until npm publishing is enabled
+        id: configured
+        run: |
+          if [ -z "$NPM_TOKEN" ]; then echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::notice::NPM_TOKEN not set — skipping"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.configured.outputs.ok == 'true'
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@d9184bf108216479bc5a137cc391f4d7b14c870b # v6.1.0
+        if: steps.configured.outputs.ok == 'true'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        if: steps.configured.outputs.ok == 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - if: steps.configured.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile && pnpm test
+      - if: steps.configured.outputs.ok == 'true'
+        run: pnpm --filter @agent-registry/spec --filter @agent-registry/verifier --filter @agent-registry/middleware run build
+      - uses: changesets/action@66d7d1ddafddf1ef45f98ee51a7496f9cdadb2f4 # v2.1.2
+        if: steps.configured.outputs.ok == 'true'
+        with:
+          publish: pnpm changeset publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: 'true'

@@ -18,9 +18,11 @@
     "setup:hooks": "git config core.hooksPath .githooks",
     "keys": "node tools/keys/src/cli.ts",
     "setup:local": "node tools/keys/src/cli.ts dev:setup && pnpm --filter @agent-registry/registry-api db:migrate:local",
-    "dev": "pnpm --parallel --filter @agent-registry/registry-api --filter @agent-registry/web dev"
+    "dev": "pnpm --parallel --filter @agent-registry/registry-api --filter @agent-registry/web dev",
+    "changeset": "changeset"
   },
   "devDependencies": {
+    "@changesets/cli": "3.0.3",
     "@eslint/js": "10.0.1",
     "@types/node": "24.13.6",
     "@vitest/coverage-v8": "4.1.11",

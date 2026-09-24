@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3.1.1/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [["@agent-registry/spec", "@agent-registry/verifier", "@agent-registry/middleware"]],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": [
+    "@agent-registry/registry-api",
+    "@agent-registry/web",
+    "@agent-registry/crypto",
+    "@agent-registry/signer",
+    "@agent-registry/tools-keys",
+    "@agent-registry/tools-ops",
+    "@agent-registry/example-mcp-server-hono",
+    "@agent-registry/example-consent-badge"
+  ]
+}
