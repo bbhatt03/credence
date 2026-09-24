@@ -35,14 +35,14 @@ test('a company registers its agent with minimal typing', async ({ browser }) =>
   await expectAccessible(page);
 
   // It is public in the directory.
-  await page.getByRole('link', { name: 'Directory' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Directory' }).click();
   await page.getByLabel('Search').fill('Acme');
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.getByRole('link', { name: 'Acme Assistant' })).toBeVisible();
   await expectAccessible(page);
 
   // Step 3: the company form is pre-filled; one click submits it.
-  await page.getByRole('link', { name: 'Dashboard' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Dashboard' }).click();
   await page.getByRole('link', { name: 'Acme Inc' }).click();
   await page.getByRole('link', { name: 'Agents' }).click();
   await page.getByRole('link', { name: 'get your company verified (L1) →' }).click();
@@ -63,14 +63,14 @@ test('the reviewer approves the company (L1)', async ({ browser }) => {
   await card.getByRole('button', { name: 'Approve (L1)' }).click();
   await expect(page.getByText('Approved — organization is now L1.')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Directory' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Directory' }).click();
   await page.getByLabel('Search').fill('Acme');
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(
     page.getByRole('row').filter({ hasText: 'Acme Assistant' }).getByText('L1 · Company'),
   ).toBeVisible();
 
-  await page.getByRole('link', { name: 'Admin' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Admin' }).click();
   await page.getByRole('link', { name: 'Audit log' }).click();
   await expect(page.getByRole('cell', { name: 'company.approve' }).first()).toBeVisible();
   await expectAccessible(page);
@@ -89,7 +89,7 @@ test('the company revokes its agent and the directory shows it', async ({ browse
   await expect(page.getByText('Agent revoked.')).toBeVisible();
   await expect(page.getByText('revoked', { exact: true })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Directory' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Directory' }).click();
   await page.getByLabel('Status').selectOption('revoked');
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(
