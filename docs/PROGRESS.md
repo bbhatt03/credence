@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-09-24 (session 2, after M4)_
+_Last updated: 2026-09-24 (session 2, after M5)_
 
 Mode: **local-first, autonomous** (founder, 2026-09-23: "do whatever you need to do… local first"). No domain, no
 hosting, no external accounts until the founder decides. See ADR-0009.
@@ -14,9 +14,21 @@ hosting, no external accounts until the founder decides. See ADR-0009.
 | M2 Registry API core            | ✅ done                                                       |
 | M3 Feed, JWKS, transparency log | ✅ done                                                       |
 | M4 Verifier + middleware        | ✅ done                                                       |
-| M5 Web app                      | ⏳ next                                                       |
-| M6 Hardening                    | ⬜                                                            |
+| M5 Web app                      | ✅ done                                                       |
+| M6 Hardening                    | ⏳ next                                                       |
 | M7 Deploy                       | ⬜ prepared only (no accounts)                                |
+
+## M5 — done
+
+- Vite + React SPA (no UI kit, no router dependency): directory, agent pages, transparency log with in-browser
+  chain + checkpoint verification, spec page, abuse report form, GitHub/dev sign-in, builder dashboard
+  (organizations, domain proof with dev "simulate publishing", agent registration, company verification, members,
+  re-check/rename/revoke) and admin console (review queue, org actions, abuse triage, audit log).
+- Strict CSP (Pages `_headers` + `vite preview`), raw HTML banned by lint.
+- Playwright (6 tests, production build + fresh `wrangler dev`): login, register agent, admin approve (L1), revoke,
+  in-browser log verification, CSP-violation watch, axe WCAG 2.2 A/AA on all key pages — **0 violations**. CI job added.
+- E2E found and fixed: dev proxy `/log` prefix swallowing `/login`; three confirmation messages lost when their
+  section unmounted after success.
 
 ## M4 — done
 
