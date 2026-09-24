@@ -5,9 +5,16 @@
   "type": "module",
   "license": "Apache-2.0",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/app.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "node src/server.ts"
+  },
+  "dependencies": {
+    "@agent-registry/middleware": "workspace:*",
+    "@agent-registry/verifier": "workspace:*",
+    "@hono/node-server": "2.1.1",
+    "hono": "4.13.8"
   }
 }
