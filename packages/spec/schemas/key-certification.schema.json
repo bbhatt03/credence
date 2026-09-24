@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "purpose": {
+      "type": "string",
+      "const": "feed-signing"
+    },
+    "kid": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "jwk": {
+      "type": "object",
+      "properties": {
+        "kty": {
+          "type": "string",
+          "const": "OKP"
+        },
+        "crv": {
+          "type": "string",
+          "const": "Ed25519"
+        },
+        "x": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "kid": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "use": {
+          "type": "string",
+          "const": "sig"
+        },
+        "alg": {
+          "type": "string",
+          "const": "EdDSA"
+        },
+        "d": {
+          "not": {}
+        }
+      },
+      "required": [
+        "kty",
+        "crv",
+        "x"
+      ],
+      "additionalProperties": false
+    },
+    "not_before": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "not_after": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    }
+  },
+  "required": [
+    "purpose",
+    "kid",
+    "jwk",
+    "not_before",
+    "not_after"
+  ],
+  "additionalProperties": false
+}

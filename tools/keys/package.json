@@ -9,5 +9,10 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@agent-registry/crypto": "workspace:*",
+    "@agent-registry/spec": "workspace:*",
+    "jose": "6.2.12"
   }
 }

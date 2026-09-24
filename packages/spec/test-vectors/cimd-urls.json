@@ -1,0 +1,143 @@
+{
+  "description": "CIMD client_id URL registration rules (SPEC \u00a73.1). Each invalid case lists the first error the validator must report.",
+  "valid": [
+    {
+      "input": "https://ai.acme.com/oauth/client.json",
+      "host": "ai.acme.com"
+    },
+    {
+      "input": "https://acme.com/client?tenant=1",
+      "host": "acme.com"
+    },
+    {
+      "input": "https://xn--bcher-kva.example/client.json",
+      "host": "xn--bcher-kva.example"
+    },
+    {
+      "input": "https://acme.com/%7Euser/client.json",
+      "host": "acme.com"
+    },
+    {
+      "input": "https://a-b.c-d.acme.co.uk/x",
+      "host": "a-b.c-d.acme.co.uk"
+    }
+  ],
+  "invalid": [
+    {
+      "input": "http://acme.com/client.json",
+      "error": "not_https"
+    },
+    {
+      "input": "ftp://acme.com/client.json",
+      "error": "not_https"
+    },
+    {
+      "input": "HTTPS://acme.com/client.json",
+      "error": "not_https"
+    },
+    {
+      "input": "https://user:pw@acme.com/client.json",
+      "error": "has_userinfo"
+    },
+    {
+      "input": "https://@acme.com/client.json",
+      "error": "has_userinfo"
+    },
+    {
+      "input": "https://acme.com/client.json#frag",
+      "error": "has_fragment"
+    },
+    {
+      "input": "https://acme.com/client.json#",
+      "error": "has_fragment"
+    },
+    {
+      "input": "https://acme.com:8443/client.json",
+      "error": "non_default_port"
+    },
+    {
+      "input": "https://acme.com:443/client.json",
+      "error": "non_default_port"
+    },
+    {
+      "input": "https://127.0.0.1/client.json",
+      "error": "ip_literal"
+    },
+    {
+      "input": "https://[::1]/client.json",
+      "error": "ip_literal"
+    },
+    {
+      "input": "https://0x7f.1/client.json",
+      "error": "ip_literal"
+    },
+    {
+      "input": "https://2130706433/client.json",
+      "error": "ip_literal"
+    },
+    {
+      "input": "https://localhost/client.json",
+      "error": "invalid_host"
+    },
+    {
+      "input": "https://acme.com./client.json",
+      "error": "invalid_host"
+    },
+    {
+      "input": "https://a_b.acme.com/client.json",
+      "error": "invalid_host"
+    },
+    {
+      "input": "https://acme.com/a/../client.json",
+      "error": "dot_segment"
+    },
+    {
+      "input": "https://acme.com/a/%2e%2E/client.json",
+      "error": "dot_segment"
+    },
+    {
+      "input": "https://acme.com/./client.json",
+      "error": "dot_segment"
+    },
+    {
+      "input": "https://acme.com/",
+      "error": "missing_path"
+    },
+    {
+      "input": "https://acme.com",
+      "error": "missing_path"
+    },
+    {
+      "input": "https://ACME.com/client.json",
+      "error": "not_canonical"
+    },
+    {
+      "input": "https://a\u0441me.com/client.json",
+      "error": "not_canonical"
+    },
+    {
+      "input": "https://acme.com/client json",
+      "error": "invalid_url"
+    },
+    {
+      "input": "https://acme.com\\client.json",
+      "error": "invalid_url"
+    },
+    {
+      "input": "https://acme.com/client.json\n",
+      "error": "invalid_url"
+    },
+    {
+      "input": "https://ac\tme.com/client.json",
+      "error": "invalid_url"
+    },
+    {
+      "input": "notaurl",
+      "error": "invalid_url"
+    },
+    {
+      "input": "https://acme.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "error": "too_long"
+    }
+  ]
+}

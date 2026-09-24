@@ -1,0 +1,69 @@
+{
+  "description": "Lookup-key normalization shared by registry and verifier (SPEC \u00a76).",
+  "cases": [
+    {
+      "input": "https://AI.Acme.COM/OAuth/client.json",
+      "expected": "https://ai.acme.com/OAuth/client.json"
+    },
+    {
+      "input": "HTTPS://ai.acme.com/x",
+      "expected": "https://ai.acme.com/x"
+    },
+    {
+      "input": "https://ai.acme.com./x",
+      "expected": "https://ai.acme.com/x"
+    },
+    {
+      "input": "https://ai.acme.com:443/x",
+      "expected": "https://ai.acme.com/x"
+    },
+    {
+      "input": "https://ai.acme.com:8443/x",
+      "expected": "https://ai.acme.com:8443/x"
+    },
+    {
+      "input": "https://ai.acme.com/x?b=1&a=2",
+      "expected": "https://ai.acme.com/x?b=1&a=2"
+    },
+    {
+      "input": "https://ai.acme.com",
+      "expected": "https://ai.acme.com/"
+    },
+    {
+      "input": "https://b\u00fccher.example/x",
+      "expected": "https://xn--bcher-kva.example/x"
+    },
+    {
+      "input": "https://ai.acme.com/a/../x",
+      "expected": "https://ai.acme.com/x"
+    },
+    {
+      "input": "http://ai.acme.com/x",
+      "error": "invalid_url"
+    },
+    {
+      "input": "https://u:p@ai.acme.com/x",
+      "error": "invalid_url"
+    },
+    {
+      "input": "https://ai.acme.com/x#f",
+      "error": "invalid_url"
+    },
+    {
+      "input": "https://ai.acme.com/x y",
+      "error": "invalid_url"
+    },
+    {
+      "input": "",
+      "error": "invalid_url"
+    },
+    {
+      "input": "notaurl",
+      "error": "invalid_url"
+    },
+    {
+      "input": "https://./x",
+      "error": "invalid_url"
+    }
+  ]
+}

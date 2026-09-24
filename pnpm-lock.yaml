@@ -41,17 +41,45 @@ importers:
 
   examples/mcp-server-hono: {}
 
-  packages/crypto: {}
+  packages/crypto:
+    dependencies:
+      '@agent-registry/spec':
+        specifier: workspace:*
+        version: link:../spec
+      jose:
+        specifier: 6.2.12
+        version: 6.2.12
 
   packages/middleware: {}
 
   packages/signer: {}
 
-  packages/spec: {}
+  packages/spec:
+    dependencies:
+      zod:
+        specifier: 4.6.5
+        version: 4.6.5
 
-  packages/verifier: {}
+  packages/verifier:
+    dependencies:
+      '@agent-registry/spec':
+        specifier: workspace:*
+        version: link:../spec
+      jose:
+        specifier: 6.2.12
+        version: 6.2.12
 
-  tools/keys: {}
+  tools/keys:
+    dependencies:
+      '@agent-registry/crypto':
+        specifier: workspace:*
+        version: link:../../packages/crypto
+      '@agent-registry/spec':
+        specifier: workspace:*
+        version: link:../../packages/spec
+      jose:
+        specifier: 6.2.12
+        version: 6.2.12
 
 packages:
 
@@ -586,6 +614,9 @@ packages:
     resolution: {integrity: sha512-HGYWWS/ehqTV3xN10i23tkPkpH46MLCIMFNCaaKNavAXTF1RkqxawEPtnjnGZ6XKSInBKkiOA5BKS+aZiY3AvA==}
     engines: {node: '>=8'}
 
+  jose@6.2.12:
+    resolution: {integrity: sha512-9NiFmJEex0sy2Dk58j2UGBSHgUs2ypF9eZSu4L6vjOX3Dp96Sw1F3uL+H+D1sx02jZZdzUT0HgvCy59CuvXcWw==}
+
   js-tokens@10.0.0:
     resolution: {integrity: sha512-lM/UBzQmfJRo9ABXbPWemivdCW8V2G8FHaHdypQaIy523snUjog0W71ayWXTjiR+ixeMyVHN2XcpnTd/liPg/Q==}
 
@@ -939,6 +970,9 @@ packages:
   yocto-queue@0.1.0:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
+
+  zod@4.6.5:
+    resolution: {integrity: sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q==}
 
 snapshots:
 
@@ -1452,6 +1486,8 @@ snapshots:
       html-escaper: 2.0.2
       istanbul-lib-report: 3.0.1
 
+  jose@6.2.12: {}
+
   js-tokens@10.0.0: {}
 
   json-schema-traverse@0.4.1: {}
@@ -1719,3 +1755,5 @@ snapshots:
   word-wrap@1.2.5: {}
 
   yocto-queue@0.1.0: {}
+
+  zod@4.6.5: {}

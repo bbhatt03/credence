@@ -1,0 +1,35 @@
+{
+  "description": "Issuer URL rules (RFC 8414 \u00a72 + SPEC \u00a73.1 host rules).",
+  "valid": [
+    {
+      "input": "https://issuer.acme.com",
+      "host": "issuer.acme.com"
+    },
+    {
+      "input": "https://issuer.acme.com/",
+      "host": "issuer.acme.com"
+    },
+    {
+      "input": "https://issuer.acme.com/tenant1",
+      "host": "issuer.acme.com"
+    }
+  ],
+  "invalid": [
+    {
+      "input": "https://issuer.acme.com?x=1",
+      "error": "has_query"
+    },
+    {
+      "input": "https://issuer.acme.com/#",
+      "error": "has_fragment"
+    },
+    {
+      "input": "http://issuer.acme.com",
+      "error": "not_https"
+    },
+    {
+      "input": "https://Issuer.acme.com",
+      "error": "not_canonical"
+    }
+  ]
+}
