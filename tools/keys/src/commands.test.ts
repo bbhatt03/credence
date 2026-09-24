@@ -305,6 +305,7 @@ describe('dev:setup and dotenv merging', () => {
 
     const content = io.readText('/api/.dev.vars');
     expect(content).toMatch(/^SESSION_SECRET='keep-me'$/m);
+    expect(content.match(/^SESSION_SECRET=/gm)).toHaveLength(1);
     expect(content).not.toContain("'old'");
     expect(content).toMatch(/^ROOT_PUBLIC_JWK='\{"kty":"OKP"/m);
     expect(content).toMatch(/^FEED_KEY_CERTIFICATION='ey/m);
@@ -316,7 +317,15 @@ describe('dev:setup and dotenv merging', () => {
 
     await devSetup(io, { devVars: '/new/.dev.vars' });
 
-    expect(io.readText('/new/.dev.vars').split('\n').filter(Boolean)).toHaveLength(3);
+    const lines = io.readText('/new/.dev.vars').split('\n').filter(Boolean);
+    expect(lines.map((line) => line.split('=')[0])).toEqual([
+      'ROOT_PUBLIC_JWK',
+      'FEED_SIGNING_KEY',
+      'FEED_KEY_CERTIFICATION',
+      'SESSION_SECRET',
+      'IP_HASH_SECRET',
+    ]);
+    expect(lines.at(-1)).toMatch(/^IP_HASH_SECRET='[A-Za-z0-9_-]{43}'$/);
   });
 
   it('refuses values that would break dotenv quoting', () => {

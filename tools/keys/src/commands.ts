@@ -1,4 +1,5 @@
 import {
+  base64urlEncode,
   certifyFeedKey,
   decodeProtocolHeader,
   generateEd25519KeyPair,
@@ -235,12 +236,18 @@ export async function devSetup(io: Io, options: { devVars: string }): Promise<vo
     notBefore: new Date(now.getTime() - DAY_MS),
     notAfter: new Date(now.getTime() + 365 * DAY_MS),
   });
+  const existing = io.exists(options.devVars) ? io.readText(options.devVars) : '';
   const values: Record<string, string> = {
     ROOT_PUBLIC_JWK: JSON.stringify(root.publicJwk),
     FEED_SIGNING_KEY: JSON.stringify(feed.privateJwk),
     FEED_KEY_CERTIFICATION: cert,
   };
-  const existing = io.exists(options.devVars) ? io.readText(options.devVars) : '';
+  // Keep existing session/IP secrets so local sessions survive re-running dev:setup.
+  for (const name of ['SESSION_SECRET', 'IP_HASH_SECRET']) {
+    if (!new RegExp(`^${name}=`, 'm').test(existing)) {
+      values[name] = base64urlEncode(crypto.getRandomValues(new Uint8Array(32)));
+    }
+  }
   io.writeReplace(options.devVars, mergeDotenv(existing, values), PRIVATE_FILE_MODE);
   // Sanity check what we just wrote round-trips.
   await publicJwkFromPrivate(parsePrivateJwk(JSON.parse(values['FEED_SIGNING_KEY'] ?? '')));
