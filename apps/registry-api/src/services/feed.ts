@@ -40,6 +40,20 @@ export const OBJECT_KEYS = {
   checkpointPrefix: FEED_PATHS.checkpointPrefix.slice(1),
 } as const;
 
+/**
+ * Cache-Control per object. Stored as R2 object metadata so the R2 custom domain (production feed
+ * origin, served by Cloudflare's CDN without touching the Worker) and the Worker's own routes send
+ * identical headers.
+ */
+export const CACHE_CONTROL = {
+  feedJws: 'public, max-age=60, stale-if-error=86400',
+  feedJson: 'public, max-age=60',
+  status: 'public, max-age=30',
+  jwks: 'public, max-age=300',
+  checkpointLatest: 'public, max-age=60',
+  checkpointNumbered: 'public, max-age=31536000, immutable',
+} as const;
+
 interface FeedRow {
   readonly id: string;
   readonly cimd_url: string;
@@ -130,8 +144,9 @@ async function publishObject(
   key: string,
   body: string,
   contentType: string,
+  cacheControl: string,
 ): Promise<void> {
-  await bucket.put(key, body, { httpMetadata: { contentType } });
+  await bucket.put(key, body, { httpMetadata: { contentType, cacheControl } });
 }
 
 /**
@@ -208,19 +223,28 @@ export async function publishFeed(
       OBJECT_KEYS.jwks,
       JSON.stringify(jwks),
       'application/jwk-set+json',
+      CACHE_CONTROL.jwks,
     );
-    await publishObject(env.FEED_BUCKET, OBJECT_KEYS.feedJws, jws, 'application/jose');
+    await publishObject(
+      env.FEED_BUCKET,
+      OBJECT_KEYS.feedJws,
+      jws,
+      'application/jose',
+      CACHE_CONTROL.feedJws,
+    );
     await publishObject(
       env.FEED_BUCKET,
       OBJECT_KEYS.feedJson,
       `${JSON.stringify(payload, null, 2)}\n`,
       'application/json',
+      CACHE_CONTROL.feedJson,
     );
     await publishObject(
       env.FEED_BUCKET,
       OBJECT_KEYS.status,
       JSON.stringify(status),
       'application/json',
+      CACHE_CONTROL.status,
     );
     await db
       .prepare(
@@ -271,10 +295,13 @@ export async function createCheckpoint(
     .bind(head.seq, head.entry_hash, jws, iso(now))
     .run();
   await env.FEED_BUCKET.put(`${OBJECT_KEYS.checkpointPrefix}${String(head.seq)}.jws`, jws, {
-    httpMetadata: { contentType: 'application/jose' },
+    httpMetadata: {
+      contentType: 'application/jose',
+      cacheControl: CACHE_CONTROL.checkpointNumbered,
+    },
   });
   await env.FEED_BUCKET.put(OBJECT_KEYS.checkpointLatest, jws, {
-    httpMetadata: { contentType: 'application/jose' },
+    httpMetadata: { contentType: 'application/jose', cacheControl: CACHE_CONTROL.checkpointLatest },
   });
   await db
     .prepare('UPDATE feed_state SET log_checkpoint_seq = ?1 WHERE id = 1')

@@ -7,7 +7,7 @@ import type { Context } from 'hono';
 
 import type { AppEnv } from '../context.ts';
 import { ApiError } from '../lib/problem.ts';
-import { OBJECT_KEYS } from '../services/feed.ts';
+import { CACHE_CONTROL, OBJECT_KEYS } from '../services/feed.ts';
 
 const OBJECTS: readonly {
   readonly path: string;
@@ -17,15 +17,15 @@ const OBJECTS: readonly {
   {
     path: '/feed/v1/agents.jws',
     key: OBJECT_KEYS.feedJws,
-    cacheControl: 'public, max-age=60, stale-if-error=86400',
+    cacheControl: CACHE_CONTROL.feedJws,
   },
-  { path: '/feed/v1/agents.json', key: OBJECT_KEYS.feedJson, cacheControl: 'public, max-age=60' },
-  { path: '/feed/v1/status.json', key: OBJECT_KEYS.status, cacheControl: 'public, max-age=30' },
-  { path: '/.well-known/jwks.json', key: OBJECT_KEYS.jwks, cacheControl: 'public, max-age=300' },
+  { path: '/feed/v1/agents.json', key: OBJECT_KEYS.feedJson, cacheControl: CACHE_CONTROL.feedJson },
+  { path: '/feed/v1/status.json', key: OBJECT_KEYS.status, cacheControl: CACHE_CONTROL.status },
+  { path: '/.well-known/jwks.json', key: OBJECT_KEYS.jwks, cacheControl: CACHE_CONTROL.jwks },
   {
     path: '/log/v1/checkpoints/latest.jws',
     key: OBJECT_KEYS.checkpointLatest,
-    cacheControl: 'public, max-age=60',
+    cacheControl: CACHE_CONTROL.checkpointLatest,
   },
 ];
 
@@ -60,7 +60,7 @@ export function registerFeedObjectRoutes(app: OpenAPIHono<AppEnv>): void {
     return serveObject(
       c,
       `${OBJECT_KEYS.checkpointPrefix}${file}`,
-      'public, max-age=31536000, immutable',
+      CACHE_CONTROL.checkpointNumbered,
     );
   });
 }

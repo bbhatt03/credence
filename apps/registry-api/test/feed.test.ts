@@ -474,3 +474,31 @@ describe('cron re-checks', () => {
     expect(h.logger.lines.some((line) => line.event === 'cron.unknown_schedule')).toBe(true);
   });
 });
+
+describe('CDN metadata on published objects', () => {
+  it('stores Cache-Control and Content-Type on every R2 object so the R2 custom domain serves them directly', async () => {
+    const h = createHarness();
+    await publishFeed(h.env, configOf(h), h.deps, { force: true });
+    const owner = new Client(h);
+    await owner.login('cdn-owner');
+    await createVerifiedOrgWithAgent(h, owner, 'cdn.example');
+    const seq = await createCheckpoint(h.env, configOf(h), h.deps);
+
+    const expectations: [string, string, string][] = [
+      ['feed/v1/agents.jws', 'application/jose', 'public, max-age=60, stale-if-error=86400'],
+      ['feed/v1/agents.json', 'application/json', 'public, max-age=60'],
+      ['feed/v1/status.json', 'application/json', 'public, max-age=30'],
+      ['.well-known/jwks.json', 'application/jwk-set+json', 'public, max-age=300'],
+      ['log/v1/checkpoints/latest.jws', 'application/jose', 'public, max-age=60'],
+      [
+        `log/v1/checkpoints/${String(seq)}.jws`,
+        'application/jose',
+        'public, max-age=31536000, immutable',
+      ],
+    ];
+    for (const [key, contentType, cacheControl] of expectations) {
+      const object = await env.FEED_BUCKET.head(key);
+      expect(object?.httpMetadata, key).toMatchObject({ contentType, cacheControl });
+    }
+  });
+});
