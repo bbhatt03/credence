@@ -5,9 +5,51 @@
   "type": "module",
   "license": "Apache-2.0",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./hono": "./src/hono.ts",
+    "./express": "./src/express.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
-  }
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "@agent-registry/verifier": "workspace:*",
+    "@types/express": "5.0.6",
+    "express": "5.2.1",
+    "hono": "4.13.8"
+  },
+  "description": "Hono and Express middleware for @agent-registry/verifier: attach the verification result and enforce policy.",
+  "peerDependencies": {
+    "@agent-registry/verifier": "workspace:*",
+    "hono": ">=4.6"
+  },
+  "peerDependenciesMeta": {
+    "hono": {
+      "optional": true
+    }
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./hono": {
+        "types": "./dist/hono.d.ts",
+        "import": "./dist/hono.js"
+      },
+      "./express": {
+        "types": "./dist/express.d.ts",
+        "import": "./dist/express.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ]
 }

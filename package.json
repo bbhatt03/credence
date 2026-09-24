@@ -11,7 +11,7 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc -p tsconfig.json && pnpm -r --parallel run typecheck",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage --project '!@agent-registry/registry-api' && vitest run --project @agent-registry/registry-api",
+    "test:coverage": "vitest run --coverage --project '!workerd/*' && vitest run --project 'workerd/*'",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",

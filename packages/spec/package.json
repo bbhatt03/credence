@@ -11,10 +11,44 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "schemas:generate": "node scripts/generate-json-schemas.ts"
+    "schemas:generate": "node scripts/generate-json-schemas.ts",
+    "build": "tsc -p tsconfig.build.json"
   },
-  "dependencies": {
+  "description": "Protocol constants, wire-format types, validators, JSON Schemas and test vectors for agent-registry.",
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "zod": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
     "zod": "4.6.5"
   },
-  "description": "Protocol constants, wire-format types, validators, JSON Schemas and test vectors for agent-registry."
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "test-vectors",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./zod": {
+        "types": "./dist/zod.d.ts",
+        "import": "./dist/zod.js"
+      },
+      "./test-vectors/*": "./test-vectors/*"
+    }
+  }
 }

@@ -40,7 +40,7 @@ export default defineConfig(async () => {
       }),
     ],
     test: {
-      name: '@agent-registry/registry-api',
+      name: 'workerd/registry-api',
       include: ['test/**/*.test.ts'],
       setupFiles: ['./test/setup.ts'],
     },

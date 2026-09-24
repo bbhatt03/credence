@@ -2,7 +2,13 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    projects: ['apps/*', 'packages/*', 'examples/*', 'tools/*'],
+    projects: [
+      'apps/*',
+      'packages/*',
+      'examples/*',
+      'tools/*',
+      'packages/verifier/vitest.workers.config.ts',
+    ],
     coverage: {
       provider: 'v8',
       include: ['packages/*/src/**', 'tools/*/src/**'],
@@ -20,6 +26,7 @@ export default defineConfig({
         'packages/spec/src/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'packages/crypto/src/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'packages/verifier/src/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
+        'packages/middleware/src/**': { lines: 95, functions: 95, branches: 90, statements: 95 },
         'tools/keys/src/**': { lines: 90, functions: 90, branches: 85, statements: 90 },
       },
     },

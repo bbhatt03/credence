@@ -1,4 +1,15 @@
 /**
- * @agent-registry/middleware — placeholder (M0 scaffold). Implementation lands in M4.
+ * `@agent-registry/middleware` — framework adapters for `@agent-registry/verifier`.
+ *  - `@agent-registry/middleware/hono`
+ *  - `@agent-registry/middleware/express`
+ * @packageDocumentation
  */
-export const PACKAGE_NAME = '@agent-registry/middleware';
+export {
+  allowAll,
+  deniedProblem,
+  denyRevokedOrSuspended,
+  NO_CLIENT_ID,
+  requireLevel,
+  requireVerified,
+  type Policy,
+} from './policies.ts';

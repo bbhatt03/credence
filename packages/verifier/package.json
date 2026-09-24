@@ -8,10 +8,44 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
     "@agent-registry/spec": "workspace:*",
     "jose": "6.2.12"
+  },
+  "description": "Verify which company is behind an MCP client (CIMD client_id) against a signed, root-pinned trust feed. Fails open.",
+  "devDependencies": {
+    "@agent-registry/crypto": "workspace:*",
+    "@cloudflare/vitest-plugin": "1.2.3"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "keywords": [
+    "mcp",
+    "oauth",
+    "cimd",
+    "client-id-metadata-document",
+    "agent",
+    "verification",
+    "trust",
+    "jws"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
   }
 }
