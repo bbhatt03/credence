@@ -1,4 +1,15 @@
 /**
- * @agent-registry/registry-api — placeholder (M0 scaffold). Implementation lands in M2.
+ * Registry API Worker entry point.
  */
-export const PACKAGE_NAME = '@agent-registry/registry-api';
+import { createApp } from './app.ts';
+import { runScheduled } from './cron.ts';
+import type { Env } from './env.ts';
+
+const app = createApp();
+
+export default {
+  fetch: app.fetch,
+  scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): void {
+    ctx.waitUntil(runScheduled(controller.cron, env, new Date(controller.scheduledTime)));
+  },
+} satisfies ExportedHandler<Env>;

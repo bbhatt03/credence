@@ -1,0 +1,27 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "registry-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "observability": { "enabled": true },
+  // Local-first defaults (ADR-0009). Staging/production blocks are filled in at M7 when a domain exists.
+  "vars": {
+    "ENVIRONMENT": "development",
+    "APP_ORIGIN": "http://localhost:5173",
+    "FEED_LIFETIME_SECONDS": "86400",
+    "ADMIN_GITHUB_LOGINS": "",
+    "DEV_LOGIN_ENABLED": "true",
+    "DEV_SIMULATED_NETWORK": "true",
+    "DOH_URL": "https://cloudflare-dns.com/dns-query",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "registry-dev",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "r2_buckets": [{ "binding": "FEED_BUCKET", "bucket_name": "registry-feed-dev" }],
+  "triggers": { "crons": ["*/5 * * * *", "17 3 * * *"] },
+}

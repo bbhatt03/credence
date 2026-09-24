@@ -1,0 +1,17 @@
+# Local development secrets for `wrangler dev`. Copy to .dev.vars (git-ignored) — or simply run:
+#   pnpm keys dev:setup
+# which generates throwaway keys and secrets into apps/registry-api/.dev.vars.
+#
+# NEVER put real staging/production values here. Those go in `wrangler secret put … --env <env>`.
+
+SESSION_SECRET='replace-with-32+-random-characters'
+IP_HASH_SECRET='replace-with-32+-random-characters'
+
+# Feed signing (M3). Throwaway DEV keys only.
+ROOT_PUBLIC_JWK='{"kty":"OKP","crv":"Ed25519","x":"..."}'
+FEED_SIGNING_KEY='{"kty":"OKP","crv":"Ed25519","x":"...","d":"..."}'
+FEED_KEY_CERTIFICATION='eyJ...'
+
+# Optional: real GitHub login locally (see docs/MANUAL_STEPS.md §5). Dev login works without it.
+# GITHUB_CLIENT_ID=''
+# GITHUB_CLIENT_SECRET=''
