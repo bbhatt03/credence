@@ -36,6 +36,18 @@ export default defineConfig(
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
+      // Brief §8: output encoding only — raw HTML injection is banned everywhere.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: 'Raw HTML is not allowed (XSS). Render text through React.',
+        },
+        {
+          selector: "MemberExpression[property.name='innerHTML']",
+          message: 'innerHTML is not allowed (XSS).',
+        },
+      ],
     },
   },
   {

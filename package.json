@@ -16,7 +16,9 @@
     "format:check": "prettier --check .",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "setup:hooks": "git config core.hooksPath .githooks",
-    "keys": "node tools/keys/src/cli.ts"
+    "keys": "node tools/keys/src/cli.ts",
+    "setup:local": "node tools/keys/src/cli.ts dev:setup && pnpm --filter @agent-registry/registry-api db:migrate:local",
+    "dev": "pnpm --parallel --filter @agent-registry/registry-api --filter @agent-registry/web dev"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
