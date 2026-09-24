@@ -47,3 +47,22 @@ _Last updated: 2026-09-23 (M0 session 1)_
 - Workers Free 10 ms CPU per invocation vs feed signing at scale (ADR-0004).
 - R2 requires a payment method on file (unverified in official docs).
 - Rate-limiting binding availability on Free is undocumented.
+
+### M0 verification evidence (2026-09-23, local, Node 24.11 / pnpm 11.27.1)
+
+- `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test` → all pass (10 test files, 10 tests).
+- Negative checks: type-aware lint rejects `any`, floating promises, `==`; strict TS rejects unchecked index access.
+- Hooks: rejected a non-conventional commit message, a force-added `.dev.vars`, and a planted GitHub token.
+- `pnpm audit --audit-level high` → no known vulnerabilities. `gitleaks dir .` → no leaks.
+- `minimumReleaseAge` blocked prettier 3.9.9 (published < 24 h earlier); pinned 3.9.8 instead.
+- **Not yet verified:** CI on GitHub (needs MANUAL_STEPS §2).
+
+### M0 security review
+
+| Finding                                                                                                              | Disposition                                                                               |
+| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Hooks can be bypassed with `git commit --no-verify`                                                                  | Accepted: CI `secrets` job rescans full history; GitHub push protection (MANUAL_STEPS §2) |
+| Placeholder packages are `private: true` — prevents accidental npm publish before M7 release pipeline                | Intended                                                                                  |
+| CI: read-only `GITHUB_TOKEN`, `persist-credentials: false`, actions pinned by SHA, gitleaks binary checksum-verified | Done                                                                                      |
+| pnpm ≥ 10 blocks dependency lifecycle scripts by default; none needed so far                                         | Done; allowlist explicitly if ever required                                               |
+| Git author identity was set repo-locally (`user.name`/`user.email`) because none was configured globally             | Founder to confirm                                                                        |
