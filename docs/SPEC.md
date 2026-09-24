@@ -1,6 +1,7 @@
 # Agent Registry Specification (DRAFT v0)
 
-Status: **M0 draft — not stable.** Formats become normative when `packages/spec` ships them with test vectors (M1).
+Status: **Draft v0 — executable in `packages/spec` + `packages/crypto` with test vectors (M1). Not frozen** until the
+product name is chosen (the DNS label and JWS `typ` values embed the working name).
 Key words MUST, SHOULD, MAY are per RFC 2119/8174.
 
 References checked 2026-09-23:
@@ -157,7 +158,10 @@ Extra top-level members are permitted by RFC 7517 §5. Certification JWS:
 - Header: `{"alg":"EdDSA","kid":"<root kid>","typ":"feed-key-cert+jws"}`
 - Payload (JCS): `{"purpose":"feed-signing","kid":"<feed kid>","jwk":{public OKP JWK},"not_before":"...","not_after":"..."}`
 - `kid` values are RFC 7638 JWK thumbprints (SHA-256, base64url). The verifier recomputes and compares.
-- Default certification lifetime: 90 days.
+- Default certification lifetime: 90 days; verifiers reject certifications longer than 400 days.
+- `key_revocations` (optional): compact JWS, header `typ: feed-key-revocation+jws`, signed by the root, payload
+  `{"purpose":"feed-key-revocation","revoked_kids":[…],"issued_at":"…"}`. Verifiers remember revoked kids for their
+  process lifetime and never accept feeds signed by them, even if a later JWKS omits the list.
 
 ## 6. URL normalization (lookup key)
 
@@ -191,7 +195,8 @@ const r = await verifier.check({ clientIdUrl }); // or { issuerUrl }
 Acceptance order for a fetched feed — every step failing yields `feed_invalid` and the previous good feed is kept:
 
 1. Size cap; parse compact JWS; header `alg == EdDSA`, `typ == agent-feed+jws`, `kid` present.
-2. Fetch/cached JWKS; certification for `kid` verifies under pinned root; `purpose`, thumbprint, validity window OK.
+2. Fetch/cached JWKS; `kid` not revoked; certification for `kid` verifies under pinned root; `purpose`, thumbprint,
+   lifetime ≤ 400 days, and the feed's `issued_at` and the current time fall inside the certification window.
 3. JWS signature verifies under the certified feed key.
 4. Payload validates against schema; `version == 1`.
 5. `now <= expires_at + graceMs`.

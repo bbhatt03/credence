@@ -1,6 +1,6 @@
 # 0006 — Transparency log: hash chain now, Merkle-compatible API
 
-- Status: Proposed
+- Status: Accepted (decision delegated by founder, 2026-09-23)
 - Date: 2026-09-23
 
 ## Context

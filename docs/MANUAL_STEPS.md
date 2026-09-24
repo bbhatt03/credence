@@ -9,7 +9,8 @@ Legend: 🟢 needed now (M0) · 🟡 needed later (milestone noted)
 
 ## 1. 🟢 Local toolchain (M0)
 
-**Why:** run the repo locally and enable the secret-scanning pre-commit hook.
+**Why:** run the repo locally and enable the secret-scanning pre-commit hook. (Node ≥ 22.18 is needed to run the
+TypeScript key tools directly; Node 24 LTS is recommended.)
 
 ```sh
 # Node 24 LTS (skip if `node -v` prints v24.x)
@@ -86,10 +87,41 @@ HSTS), M7 (API token for CI with least privilege, custom domains).
 
 Steps added in M2.
 
-## 6. 🟡 Root key ceremony (M1)
+## 6. 🟡 Root key ceremony (before the first staging/production deploy)
 
-Steps added in M1 when `tools/keys` exists. Preparation: an offline-capable machine, and two encrypted USB drives
-(primary + backup) stored in separate physical locations.
+**Why:** the root key certifies feed signing keys. Whoever holds it can make verifiers trust any feed. It must be
+created and used only offline. **Local development does not need this** — `pnpm keys dev:setup` makes throwaway keys.
+
+Prepare: a laptop you can take offline, this repo checked out with `pnpm install` done, two USB drives (primary +
+backup), a password manager entry for a new passphrase of ≥ 5 random words (≥ 16 characters).
+
+1. Disconnect the machine from the network (Wi-Fi off, cable out).
+2. Generate the root key onto the primary USB drive:
+   ```sh
+   node tools/keys/src/cli.ts root:generate --out /Volumes/ROOTKEY
+   ```
+   Type the passphrase twice (it is not echoed). Note the printed `kid`.
+3. Generate the first feed key and certify it for 90 days:
+   ```sh
+   node tools/keys/src/cli.ts feed:generate --out /Volumes/ROOTKEY
+   node tools/keys/src/cli.ts feed:certify --root /Volumes/ROOTKEY/root.private.jwe \
+     --feed-public /Volumes/ROOTKEY/feed-XXXXXXXX.public.json --out /Volumes/ROOTKEY/feed-XXXXXXXX.cert.jws --days 90
+   node tools/keys/src/cli.ts cert:verify --root-public /Volumes/ROOTKEY/root.public.json \
+     --cert /Volumes/ROOTKEY/feed-XXXXXXXX.cert.jws
+   ```
+4. Copy `root.private.jwe` to the backup USB drive. Store the drives in two different physical places.
+5. Copy **only** these to the online machine: `root.public.json`, `feed-XXXXXXXX.private.json`,
+   `feed-XXXXXXXX.public.json`, `feed-XXXXXXXX.cert.jws`. Never copy `root.private.jwe`.
+6. On the online machine (after M7 sets up environments):
+   ```sh
+   wrangler secret put FEED_SIGNING_KEY --env production < feed-XXXXXXXX.private.json
+   wrangler secret put FEED_KEY_CERTIFICATION --env production < feed-XXXXXXXX.cert.jws
+   ```
+   and set `ROOT_PUBLIC_JWK` (public, not secret) in `wrangler.jsonc` → `env.production.vars`.
+7. Securely delete `feed-XXXXXXXX.private.json` from the online machine.
+8. Put a calendar reminder 30 days before the certification expires (rotation runbook: `docs/runbooks/key-rotation.md`).
+
+- [ ] Done
 
 ## 7. 🟡 npm account (M7)
 

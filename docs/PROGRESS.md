@@ -1,68 +1,50 @@
 # Progress
 
-_Last updated: 2026-09-23 (M0 session 1)_
+_Last updated: 2026-09-24 (session 2)_
 
-## Current milestone: M0 — Foundations and plan
+Mode: **local-first, autonomous** (founder, 2026-09-23: "do whatever you need to do… local first"). No domain, no
+hosting, no external accounts until the founder decides. See ADR-0009.
 
-### Done
+## Milestones
 
-- Repo initialized (`main`), hygiene files, Apache-2.0 licence.
-- CLAUDE.md, ARCHITECTURE.md, THREAT_MODEL.md, SPEC.md (draft), MANUAL_STEPS.md, ADRs 0001–0008.
-- Monorepo scaffold (pnpm 11 workspaces), strict TS 6.0, ESLint type-aware + Prettier, Vitest projects, placeholder tests.
-- Git hooks (gitleaks + lint/typecheck + conventional commit check), CI (verify matrix Node 22/24, gitleaks, audit),
-  CodeQL, Dependabot.
+| Milestone                       | Status                                                   |
+| ------------------------------- | -------------------------------------------------------- |
+| M0 Foundations                  | ✅ done (CI not yet run on GitHub — no remote by choice) |
+| M1 Spec + crypto core           | ✅ done                                                  |
+| M2 Registry API core            | ⏳ next                                                  |
+| M3 Feed, JWKS, transparency log | ⬜                                                       |
+| M4 Verifier + middleware        | ⬜                                                       |
+| M5 Web app                      | ⬜                                                       |
+| M6 Hardening                    | ⬜                                                       |
+| M7 Deploy                       | ⬜ prepared only (no accounts)                           |
 
-### In progress
+## M1 — done
 
-- Founder review of M0 docs and ADRs.
+- `packages/spec`: constants, wire types, CIMD/issuer URL rules, lookup normalization, dependency-free guards,
+  zod schemas + generated JSON Schemas, ULID ids, test vectors. 100 % lines.
+- `packages/crypto`: RFC 8785 JCS (in-house, zero deps), SHA-256, strict EdDSA compact JWS, feed-key certification,
+  key revocations, feed/checkpoint signing, hash chain. 98.8 % lines.
+- Deterministic signed vectors (26 files) in `packages/spec/test-vectors/signed/`, regenerated and byte-compared in tests.
+- `tools/keys` CLI: root:generate (encrypted JWE), feed:generate, feed:certify, cert:verify, revoke, log:verify, dev:setup.
+- Coverage gates (≥ 95 % on spec/crypto/verifier) enforced by `pnpm test:coverage` in CI.
 
-### Next
+Evidence: 380 tests passing; RFC vectors mechanically cross-checked against RFC text; CLI smoke-tested end to end.
 
-- Founder: MANUAL_STEPS §1 (toolchain) and §2 (GitHub repo) so CI runs.
-- M1 plan: spec schemas + test vectors, crypto core, tools/keys.
+## Open questions (need founder; defaults applied)
 
-### Open questions (need founder)
+| ID         | Question                  | Default applied                               |
+| ---------- | ------------------------- | --------------------------------------------- |
+| Q1         | Product name + domain     | placeholder `agent-registry`; spec not frozen |
+| Q-SPEC-1/2 | CIMD redirects / body cap | none / 5 KiB (CIMD draft-02)                  |
+| Q-TM-2     | Feed lifetime             | 24 h                                          |
 
-| ID       | Question                                   | Recommendation                          |
-| -------- | ------------------------------------------ | --------------------------------------- |
-| Q1       | Product name + domain                      | Decide before M1 spec freeze (ADR-0007) |
-| Q2       | Public repo?                               | Yes (ADR-0007)                          |
-| Q3       | Licence                                    | Apache-2.0 for all (ADR-0007)           |
-| Q7       | Email notices for domain downgrade         | Dashboard-only in MVP; email later      |
-| Q8       | JCS: `canonicalize` dependency vs in-house | Decide at M1 planning                   |
-| Q-SPEC-1 | CIMD redirects                             | None (per CIMD draft-02)                |
-| Q-SPEC-2 | CIMD body cap                              | 5 KiB (per CIMD draft-02)               |
-| Q-TM-1   | Root-signed feed-key revocation list       | Yes, add in M1 spec                     |
-| Q-TM-2   | Feed lifetime                              | 24 h                                    |
+## Decisions
 
-### Decisions (see docs/adr)
+ADR-0002…0008 accepted (delegated). ADR-0005 updated (JCS in-house, header allowlist, `EdDSA` kept despite
+RFC 9864, key revocation list, root-key JWE). ADR-0009 local-first development mode.
 
-- 0002 pnpm workspaces, no Turborepo · 0003 ESLint + Prettier · 0004 Cloudflare free-tier budget (10 ms CPU!) ·
-  0005 Ed25519/JWS/JCS/root→feed keys · 0006 hash chain, Merkle-ready · 0007 public, Apache-2.0, placeholder name ·
-  0008 Node ≥ 22, pinned toolchain.
-- Defaults were applied for Q2–Q7 because the founder said "start" without overriding; all are ADR status **Proposed**.
+## Risks being tracked
 
-### Risks being tracked
-
-- Workers Free 10 ms CPU per invocation vs feed signing at scale (ADR-0004).
-- R2 requires a payment method on file (unverified in official docs).
-- Rate-limiting binding availability on Free is undocumented.
-
-### M0 verification evidence (2026-09-23, local, Node 24.11 / pnpm 11.27.1)
-
-- `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test` → all pass (10 test files, 10 tests).
-- Negative checks: type-aware lint rejects `any`, floating promises, `==`; strict TS rejects unchecked index access.
-- Hooks: rejected a non-conventional commit message, a force-added `.dev.vars`, and a planted GitHub token.
-- `pnpm audit --audit-level high` → no known vulnerabilities. `gitleaks dir .` → no leaks.
-- `minimumReleaseAge` blocked prettier 3.9.9 (published < 24 h earlier); pinned 3.9.8 instead.
-- **Not yet verified:** CI on GitHub (needs MANUAL_STEPS §2).
-
-### M0 security review
-
-| Finding                                                                                                              | Disposition                                                                               |
-| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Hooks can be bypassed with `git commit --no-verify`                                                                  | Accepted: CI `secrets` job rescans full history; GitHub push protection (MANUAL_STEPS §2) |
-| Placeholder packages are `private: true` — prevents accidental npm publish before M7 release pipeline                | Intended                                                                                  |
-| CI: read-only `GITHUB_TOKEN`, `persist-credentials: false`, actions pinned by SHA, gitleaks binary checksum-verified | Done                                                                                      |
-| pnpm ≥ 10 blocks dependency lifecycle scripts by default; none needed so far                                         | Done; allowlist explicitly if ever required                                               |
-| Git author identity was set repo-locally (`user.name`/`user.email`) because none was configured globally             | Founder to confirm                                                                        |
+- Workers Free 10 ms CPU per invocation vs feed signing at scale (ADR-0004) — benchmark in M3.
+- R2 requires a payment method on file (unverified in official docs) — only relevant at deploy time.
+- Dev-only shims (dev login, simulated network, Access bypass) must be impossible to enable outside development.

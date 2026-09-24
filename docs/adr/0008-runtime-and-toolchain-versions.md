@@ -1,6 +1,6 @@
 # 0008 — Supported runtimes and pinned toolchain
 
-- Status: Proposed
+- Status: Accepted (decision delegated by founder, 2026-09-23)
 - Date: 2026-09-23
 - Checked 2026-09-23 via `npm view` (engines/peerDependencies) and Node release schedule.
 

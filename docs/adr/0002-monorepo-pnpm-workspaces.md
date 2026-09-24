@@ -1,6 +1,6 @@
 # 0002 — Monorepo with pnpm workspaces, no Turborepo
 
-- Status: Proposed
+- Status: Accepted (decision delegated by founder, 2026-09-23)
 - Date: 2026-09-23
 
 ## Context

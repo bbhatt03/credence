@@ -129,8 +129,8 @@ explicit root-signed key-revocation list is a candidate for later (open question
 
 ## 5. Open questions
 
-- **Q-TM-1:** Do we want an explicit root-signed feed-key revocation list in JWKS (faster than waiting for cert expiry)?
-  Recommendation: yes, small addition in M1 spec; decide at M1 planning.
+- ~~Q-TM-1~~ **Resolved (M1):** JWKS carries an optional root-signed `key_revocations` JWS; verifiers treat revoked
+  kids as permanently revoked for their process lifetime (ADR-0005).
 - **Q-TM-2:** Feed `expires_at` window: 24 h proposed. Shorter = fresher revocations but less outage tolerance.
 
 ## 6. Review log

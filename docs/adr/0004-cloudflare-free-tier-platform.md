@@ -1,6 +1,6 @@
 # 0004 — Cloudflare free tier as the platform, with an explicit budget
 
-- Status: Proposed
+- Status: Accepted (decision delegated by founder, 2026-09-23)
 - Date: 2026-09-23
 - Docs checked 2026-09-23:
   - https://developers.cloudflare.com/workers/platform/limits/

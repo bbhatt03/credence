@@ -1,6 +1,6 @@
 # 0007 — Licence, repository visibility, working name
 
-- Status: Proposed (founder asked to confirm/override)
+- Status: Accepted (decision delegated by founder, 2026-09-23)
 - Date: 2026-09-23
 - Docs checked 2026-09-23: https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security
 

@@ -1,6 +1,6 @@
 # 0003 — ESLint (typescript-eslint strict-type-checked) + Prettier
 
-- Status: Proposed
+- Status: Accepted (decision delegated by founder, 2026-09-23)
 - Date: 2026-09-23
 
 ## Context
