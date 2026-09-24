@@ -14,19 +14,29 @@ export function watchConsole(page: Page): string[] {
   return problems;
 }
 
+/** Sign in through the local-demo buttons (or, with a custom name, the "different name" form). */
 export async function devSignIn(
   browser: Browser,
-  login: string,
-  admin = false,
+  who: 'builder' | 'reviewer' | { readonly login: string },
 ): Promise<{ page: Page; problems: string[] }> {
   const context = await browser.newContext();
   const page = await context.newPage();
   const problems = watchConsole(page);
   await page.goto('/login');
-  await page.getByLabel('GitHub username').fill(login);
-  if (admin) await page.getByLabel('Make this user a registry admin').check();
-  await page.getByRole('button', { name: 'Dev sign-in' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Your organizations' })).toBeVisible();
+  if (who === 'builder') {
+    await page.getByRole('button', { name: 'Try it as a company that builds an AI agent' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Your organizations' })).toBeVisible();
+  } else if (who === 'reviewer') {
+    await page.getByRole('button', { name: 'Try it as the registry reviewer (admin)' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Company verification queue' }),
+    ).toBeVisible();
+  } else {
+    await page.getByText('Use a different demo name').click();
+    await page.getByLabel('Demo username').fill(who.login);
+    await page.getByRole('button', { name: 'Sign in with this name' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Your organizations' })).toBeVisible();
+  }
   return { page, problems };
 }
 

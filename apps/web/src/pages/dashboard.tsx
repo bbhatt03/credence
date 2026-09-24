@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from 'react';
 
 import { api, type Organization } from '../api.ts';
+import { demoDomainFor, useDevMode } from '../dev.ts';
 import { Link, navigate } from '../router.tsx';
 import { useSession } from '../session.tsx';
 import {
@@ -15,10 +16,13 @@ import {
 
 export function DashboardPage() {
   const { me, refresh } = useSession();
+  const dev = useDevMode();
   const [displayName, setDisplayName] = useState('');
-  const [domain, setDomain] = useState('');
+  const [domainInput, setDomainInput] = useState<string | null>(null);
   const action = useAction();
   if (me === null) return null;
+  // Locally the domain is suggested from the name (a reserved *.example name the demo can "own").
+  const domain = domainInput ?? (dev ? demoDomainFor(displayName) : '');
 
   const onCreate = (event: SubmitEvent): void => {
     event.preventDefault();
@@ -28,14 +32,14 @@ export function DashboardPage() {
         primary_domain: domain,
       });
       await refresh();
-      navigate(`/orgs/${org.id}`);
+      navigate(`/orgs/${org.id}?tab=domains`);
     });
   };
 
   return (
     <Page title="Your organizations" lead={`Signed in as ${me.user.github_login}.`}>
       {me.organizations.length === 0 ? (
-        <p>You are not a member of any organization yet. Create one to register agents.</p>
+        <p>You are not part of any organization yet. Create one to register your AI agent.</p>
       ) : (
         <ul className="org-list">
           {me.organizations.map((org) => (
@@ -56,20 +60,25 @@ export function DashboardPage() {
       <form className="form card" onSubmit={onCreate} aria-labelledby="create-org-title">
         <h2 id="create-org-title">Create an organization</h2>
         <TextField
-          label="Display name"
+          label="Company name"
           value={displayName}
           onChange={(e) => {
             setDisplayName(e.target.value);
           }}
           required
           maxLength={200}
+          placeholder="e.g. Acme Inc"
         />
         <TextField
-          label="Primary domain"
-          hint="The domain you will prove control of, e.g. acme.com. Locally, use a name ending in .example or .test."
+          label="Company website domain"
+          hint={
+            dev
+              ? 'Filled in for you in the local demo (a pretend domain ending in .example). On the real site you would enter your own, e.g. acme.com.'
+              : 'The domain you will prove you control, e.g. acme.com.'
+          }
           value={domain}
           onChange={(e) => {
-            setDomain(e.target.value);
+            setDomainInput(e.target.value);
           }}
           required
           maxLength={254}

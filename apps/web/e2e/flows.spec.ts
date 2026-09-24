@@ -1,42 +1,33 @@
 /**
- * M5 acceptance: login, register agent, admin approve, revoke — through the real UI against the real
- * registry (dev login + simulated network for *.example domains).
+ * M5 acceptance, following the local demo exactly as a non-technical user would:
+ * login, register agent, admin approve, revoke — through the real UI against the real registry.
  */
 import { expect, test } from '@playwright/test';
 
 import { devSignIn, expectAccessible, RUN, watchConsole } from './helpers.ts';
 
-const DOMAIN = `acme-${RUN}.example`;
-const OWNER = `owner-${RUN}`;
-const ADMIN = `admin-${RUN}`;
+const DOMAIN = 'acme-inc.example';
 
 test.describe.configure({ mode: 'serial' });
 
-test('builder registers an agent end to end', async ({ browser }) => {
-  const { page, problems } = await devSignIn(browser, OWNER);
+test('a company registers its agent with minimal typing', async ({ browser }) => {
+  const { page, problems } = await devSignIn(browser, 'builder');
 
-  await page.getByLabel('Display name').fill('Acme Inc');
-  await page.getByLabel('Primary domain').fill(DOMAIN);
+  await page.getByLabel('Company name').fill('Acme Inc');
+  await expect(page.getByLabel('Company website domain')).toHaveValue(DOMAIN);
   await page.getByRole('button', { name: 'Create organization' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Acme Inc' })).toBeVisible();
   await expect(page.getByText('Unverified')).toBeVisible();
 
-  // Prove domain control (DNS TXT via the dev simulated network).
-  await page.getByRole('link', { name: 'Domains' }).click();
-  await page.getByRole('button', { name: 'Get challenge' }).click();
-  await expect(page.getByText('TXT record value')).toBeVisible();
-  await page.getByRole('button', { name: 'Simulate publishing (dev)' }).click();
-  await expect(page.getByText('Simulated publication stored')).toBeVisible();
-  await page.getByRole('button', { name: 'Check now' }).last().click();
+  // Step 1: one click proves the (pretend) domain.
+  await page.getByRole('button', { name: 'Verify my domain' }).click();
   await expect(page.getByText('Domain verified.')).toBeVisible();
   await expect(page.getByText('L0 · Domain').first()).toBeVisible();
   await expectAccessible(page);
 
-  // Register the agent (dev-hosted CIMD document).
-  await page.getByRole('link', { name: 'Agents' }).click();
-  await page.getByLabel('Name').fill('Acme Assistant');
-  await page.getByRole('button', { name: 'Host a sample document (dev)' }).click();
-  await expect(page.getByText('A sample metadata document is now served')).toBeVisible();
+  // Step 2: name the agent and register it.
+  await page.getByRole('link', { name: 'register your AI agent →' }).click();
+  await page.getByLabel('Agent name').fill('Acme Assistant');
   await page.getByRole('button', { name: 'Register agent' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Acme Assistant' })).toBeVisible();
   await expect(page.getByText(`https://ai.${DOMAIN}/oauth/client.json`)).toBeVisible();
@@ -45,39 +36,35 @@ test('builder registers an agent end to end', async ({ browser }) => {
 
   // It is public in the directory.
   await page.getByRole('link', { name: 'Directory' }).click();
-  await page.getByLabel('Search').fill(DOMAIN);
+  await page.getByLabel('Search').fill('Acme');
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.getByRole('link', { name: 'Acme Assistant' })).toBeVisible();
   await expectAccessible(page);
 
-  // Ask for company verification.
+  // Step 3: the company form is pre-filled; one click submits it.
   await page.getByRole('link', { name: 'Dashboard' }).click();
   await page.getByRole('link', { name: 'Acme Inc' }).click();
-  await page.getByRole('link', { name: 'Company verification' }).click();
-  await page.getByLabel('Legal name').fill('Acme Incorporated');
-  await page.getByLabel('Country (ISO code)').fill('us');
-  await page.getByLabel('Abuse contact email').fill(`abuse@${DOMAIN}`);
+  await page.getByRole('link', { name: 'Agents' }).click();
+  await page.getByRole('link', { name: 'get your company verified (L1) →' }).click();
+  await expect(page.getByLabel('Legal name')).toHaveValue('Acme Inc');
+  await expect(page.getByLabel('Country (ISO code)')).toHaveValue('US');
+  await expect(page.getByLabel('Abuse contact email')).toHaveValue(`abuse@${DOMAIN}`);
   await page.getByRole('button', { name: 'Submit for review' }).click();
   await expect(page.getByText('Submitted. A registry reviewer will check it.')).toBeVisible();
   expect(problems).toEqual([]);
 });
 
-test('admin approves the company (L1)', async ({ browser }) => {
-  const { page, problems } = await devSignIn(browser, ADMIN, true);
+test('the reviewer approves the company (L1)', async ({ browser }) => {
+  const { page, problems } = await devSignIn(browser, 'reviewer');
 
-  await page.getByRole('link', { name: 'Admin' }).click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Company verification queue' }),
-  ).toBeVisible();
-  const card = page.getByRole('article').filter({ hasText: 'Acme Incorporated' });
+  const card = page.getByRole('article').filter({ hasText: 'Acme Inc' });
   await expect(card.getByText(DOMAIN, { exact: true })).toBeVisible();
   await expectAccessible(page);
-  await card.getByLabel('Review notes').fill('Checked the business register.');
   await card.getByRole('button', { name: 'Approve (L1)' }).click();
   await expect(page.getByText('Approved — organization is now L1.')).toBeVisible();
 
   await page.getByRole('link', { name: 'Directory' }).click();
-  await page.getByLabel('Search').fill(DOMAIN);
+  await page.getByLabel('Search').fill('Acme');
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(
     page.getByRole('row').filter({ hasText: 'Acme Assistant' }).getByText('L1 · Company'),
@@ -90,8 +77,8 @@ test('admin approves the company (L1)', async ({ browser }) => {
   expect(problems).toEqual([]);
 });
 
-test('builder revokes the agent and the directory shows it', async ({ browser }) => {
-  const { page, problems } = await devSignIn(browser, OWNER);
+test('the company revokes its agent and the directory shows it', async ({ browser }) => {
+  const { page, problems } = await devSignIn(browser, 'builder');
 
   await page.getByRole('link', { name: 'Acme Inc' }).click();
   await page.getByRole('link', { name: 'Agents' }).click();
@@ -104,7 +91,6 @@ test('builder revokes the agent and the directory shows it', async ({ browser })
 
   await page.getByRole('link', { name: 'Directory' }).click();
   await page.getByLabel('Status').selectOption('revoked');
-  await page.getByLabel('Search').fill(DOMAIN);
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(
     page.getByRole('row').filter({ hasText: 'Acme Assistant' }).getByText('revoked'),
@@ -112,9 +98,22 @@ test('builder revokes the agent and the directory shows it', async ({ browser })
   expect(problems).toEqual([]);
 });
 
+test('the manual domain proof (what real users do) still works', async ({ browser }) => {
+  const { page, problems } = await devSignIn(browser, { login: `manual-${RUN}` });
+
+  await page.getByLabel('Company name').fill(`Manual ${RUN}`);
+  await page.getByRole('button', { name: 'Create organization' }).click();
+  await page.getByRole('button', { name: 'Get challenge' }).click();
+  await expect(page.getByText('TXT record value')).toBeVisible();
+  await page.getByRole('button', { name: 'Simulate publishing (dev)' }).click();
+  await expect(page.getByText('Simulated publication stored')).toBeVisible();
+  await page.getByRole('button', { name: 'Check now' }).last().click();
+  await expect(page.getByText('Domain verified.')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
 test('the transparency log verifies in the browser', async ({ page, request }) => {
   const problems = watchConsole(page);
-  // Sign the daily checkpoint now (wrangler dev --test-scheduled).
   const scheduled = await request.get('http://127.0.0.1:8787/__scheduled?cron=17+3+*+*+*');
   expect(scheduled.ok()).toBe(true);
 
@@ -144,7 +143,7 @@ test('protected pages redirect to sign in, and admin pages are refused to builde
   await page.goto('/dashboard');
   await expect(page).toHaveURL(/\/login\?return_to=%2Fdashboard/);
 
-  const builder = await devSignIn(browser, `nobody-${RUN}`);
+  const builder = await devSignIn(browser, { login: `nobody-${RUN}` });
   await builder.page.goto('/admin');
   await expect(builder.page.getByRole('heading', { level: 1, name: 'Not allowed' })).toBeVisible();
 });

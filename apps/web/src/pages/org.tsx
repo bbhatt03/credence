@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 
 import {
   api,
@@ -10,6 +10,7 @@ import {
   type Organization,
   type Page as PageOf,
 } from '../api.ts';
+import { isSimulatedHost, useDevMode } from '../dev.ts';
 import { Link, navigate, useLocation } from '../router.tsx';
 import { useSession } from '../session.tsx';
 import {
@@ -40,21 +41,12 @@ const TAB_LABELS: Record<Tab, string> = {
   members: 'Members',
 };
 
-function isSimulated(host: string): boolean {
-  return /\.(example|test)\.?$/i.test(host);
-}
-
 function hostOf(url: string): string {
   try {
     return new URL(url).hostname;
   } catch {
     return '';
   }
-}
-
-function useDevMode(): boolean {
-  const info = useAsync(() => api<{ environment: string }>('GET', '/v1/registry-info'), []);
-  return info.data?.environment === 'development';
 }
 
 export function OrgPage({ orgId }: { readonly orgId: string }) {
@@ -177,6 +169,39 @@ function Domains({ org, onChange }: { readonly org: Organization; readonly onCha
     });
   };
 
+  /** Local demo: create a DNS challenge, "publish" it on the simulated internet, and check it. */
+  const demoVerify = (): void => {
+    void check.run(async () => {
+      const created = await api<{
+        verification: DomainVerification;
+        instructions: ChallengeInstructions;
+      }>('POST', `/v1/orgs/${org.id}/domain-verifications`, {
+        domain: org.primary_domain,
+        method: 'dns_txt',
+      });
+      await api('POST', '/v1/dev/simulated-network/txt', {
+        name: created.instructions.record_name,
+        values: [created.instructions.value],
+      });
+      const result = await api<{ result: string }>(
+        'POST',
+        `/v1/orgs/${org.id}/domain-verifications/${created.verification.id}/check`,
+        undefined,
+        { idempotencyKey: idempotencyKey() },
+      );
+      list.reload();
+      onChange();
+      return result.result === 'verified'
+        ? 'Domain verified.'
+        : 'Verification did not complete — please try again.';
+    });
+  };
+
+  const primaryVerified =
+    list.data?.items.some(
+      (item) => item.domain === org.primary_domain && item.status === 'verified',
+    ) ?? false;
+
   const simulatePublish = (): void => {
     if (challenge === null) return;
     void check.run(async () => {
@@ -199,6 +224,24 @@ function Domains({ org, onChange }: { readonly org: Organization; readonly onCha
 
   return (
     <div>
+      {primaryVerified ? (
+        <Alert kind="success">
+          <strong>{org.primary_domain}</strong> is verified. Next step:{' '}
+          <Link to={`/orgs/${org.id}?tab=agents`}>register your AI agent →</Link>
+        </Alert>
+      ) : dev && isSimulatedHost(org.primary_domain) && list.data !== null ? (
+        <section className="card card--highlight" aria-labelledby="demo-verify-title">
+          <h2 id="demo-verify-title">Step 1: prove you own {org.primary_domain}</h2>
+          <p>
+            On the real site you would add a small text record to your domain's settings (we show
+            you exactly what to paste). In this local demo we do that for you.
+          </p>
+          <Button onClick={demoVerify} busy={check.busy}>
+            Verify my domain
+          </Button>
+        </section>
+      ) : null}
+      <ActionFeedback error={check.error} message={check.message} />
       <h2>Verified and pending domains</h2>
       <ErrorAlert error={list.error} />
       {list.data === null ? (
@@ -249,7 +292,6 @@ function Domains({ org, onChange }: { readonly org: Organization; readonly onCha
           </tbody>
         </table>
       )}
-      <ActionFeedback error={check.error} message={check.message} />
       {challenge === null ? null : (
         <div className="card">
           <h3>Publish this, then check</h3>
@@ -276,7 +318,7 @@ function Domains({ org, onChange }: { readonly org: Organization; readonly onCha
             >
               Check now
             </Button>
-            {dev && isSimulated(challenge.domain) ? (
+            {dev && isSimulatedHost(challenge.domain) ? (
               <Button className="button--secondary" onClick={simulatePublish} busy={check.busy}>
                 Simulate publishing (dev)
               </Button>
@@ -285,7 +327,9 @@ function Domains({ org, onChange }: { readonly org: Organization; readonly onCha
         </div>
       )}
       <form className="form card" onSubmit={onCreate} aria-labelledby="add-domain-title">
-        <h2 id="add-domain-title">Verify a domain</h2>
+        <h2 id="add-domain-title">
+          {primaryVerified ? 'Verify another domain' : 'Verify a domain manually'}
+        </h2>
         <TextField
           label="Domain"
           value={domain}
@@ -324,11 +368,26 @@ function Agents({ org }: { readonly org: Organization }) {
   const [cimdUrl, setCimdUrl] = useState(`https://ai.${org.primary_domain}/oauth/client.json`);
   const [description, setDescription] = useState('');
   const register = useAction();
-  const simulate = useAction();
+  const host = hostOf(cimdUrl);
+  const demoHosted = dev && isSimulatedHost(host);
 
   const onRegister = (event: SubmitEvent): void => {
     event.preventDefault();
     void register.run(async () => {
+      if (demoHosted) {
+        // Local demo: publish a sample Client ID Metadata Document at the URL first.
+        const document = {
+          client_id: cimdUrl,
+          client_name: name,
+          redirect_uris: ['http://127.0.0.1:3000/callback'],
+          token_endpoint_auth_method: 'none',
+        };
+        await api('POST', '/v1/dev/simulated-network/http', {
+          url: cimdUrl,
+          body: JSON.stringify(document),
+          content_type: 'application/json',
+        });
+      }
       const agent = await api<Agent>(
         'POST',
         `/v1/orgs/${org.id}/agents`,
@@ -339,25 +398,6 @@ function Agents({ org }: { readonly org: Organization }) {
       navigate(`/agents/${agent.id}`);
     });
   };
-
-  const simulateCimd = (): void => {
-    void simulate.run(async () => {
-      const document = {
-        client_id: cimdUrl,
-        client_name: name === '' ? 'Demo agent' : name,
-        redirect_uris: ['http://127.0.0.1:3000/callback'],
-        token_endpoint_auth_method: 'none',
-      };
-      await api('POST', '/v1/dev/simulated-network/http', {
-        url: cimdUrl,
-        body: JSON.stringify(document),
-        content_type: 'application/json',
-      });
-      return 'A sample metadata document is now served at that URL (dev only).';
-    });
-  };
-
-  const host = hostOf(cimdUrl);
 
   return (
     <div>
@@ -396,6 +436,12 @@ function Agents({ org }: { readonly org: Organization }) {
           </tbody>
         </table>
       )}
+      {org.verification_level === 'L0' && (list.data?.items.length ?? 0) > 0 ? (
+        <Alert kind="info">
+          Your agent is listed as <strong>L0 · Domain</strong>. Next step (optional):{' '}
+          <Link to={`/orgs/${org.id}?tab=company`}>get your company verified (L1) →</Link>
+        </Alert>
+      ) : null}
       {org.verification_level === null ? (
         <Alert kind="info">
           Verify <strong>{org.primary_domain}</strong> first — agents can be registered once the
@@ -403,9 +449,10 @@ function Agents({ org }: { readonly org: Organization }) {
         </Alert>
       ) : (
         <form className="form card" onSubmit={onRegister} aria-labelledby="register-agent-title">
-          <h2 id="register-agent-title">Register an agent</h2>
+          <h2 id="register-agent-title">Step 2: register your AI agent</h2>
           <TextField
-            label="Name"
+            label="Agent name"
+            placeholder="e.g. Acme Assistant"
             value={name}
             onChange={(e) => {
               setName(e.target.value);
@@ -414,8 +461,12 @@ function Agents({ org }: { readonly org: Organization }) {
             maxLength={120}
           />
           <TextField
-            label="Client ID Metadata Document URL"
-            hint="Your OAuth client_id: an https URL on one of your verified domains, serving JSON whose client_id equals this URL exactly."
+            label="Agent ID address (client_id)"
+            hint={
+              demoHosted
+                ? 'Filled in for you. In the local demo, the small description file your agent publishes at this address is created automatically.'
+                : "Your agent's OAuth client_id: an https address on one of your verified domains, serving a JSON file whose client_id equals this address exactly."
+            }
             value={cimdUrl}
             onChange={(e) => {
               setCimdUrl(e.target.value);
@@ -437,16 +488,8 @@ function Agents({ org }: { readonly org: Organization }) {
             <Button type="submit" busy={register.busy}>
               Register agent
             </Button>
-            {dev && isSimulated(host) ? (
-              <Button className="button--secondary" onClick={simulateCimd} busy={simulate.busy}>
-                Host a sample document (dev)
-              </Button>
-            ) : null}
           </div>
-          <ActionFeedback
-            error={register.error ?? simulate.error}
-            message={register.message ?? simulate.message}
-          />
+          <ActionFeedback error={register.error} message={register.message} />
         </form>
       )}
     </div>
@@ -459,14 +502,21 @@ function Company({ org, onChange }: { readonly org: Organization; readonly onCha
     () => api<{ items: CompanyVerification[] }>('GET', `/v1/orgs/${org.id}/company-verifications`),
     [org.id],
   );
+  const dev = useDevMode();
+  // Sensible starting values; everything stays editable.
   const [form, setForm] = useState({
-    legal_name: '',
+    legal_name: org.display_name,
     country: '',
     registration_number: '',
-    abuse_contact_email: '',
+    abuse_contact_email: `abuse@${org.primary_domain}`,
     evidence_url: '',
     notes: '',
   });
+  useEffect(() => {
+    if (dev) {
+      setForm((previous) => (previous.country === '' ? { ...previous, country: 'US' } : previous));
+    }
+  }, [dev]);
   const submit = useAction();
   const isOwner = me?.organizations.find((candidate) => candidate.id === org.id)?.role === 'owner';
   const pending = list.data?.items.some((item) => item.status === 'pending') ?? false;
@@ -515,7 +565,7 @@ function Company({ org, onChange }: { readonly org: Organization; readonly onCha
       )}
       {org.verification_level === 'L0' && isOwner && !pending ? (
         <form className="form card" onSubmit={onSubmit} aria-labelledby="company-title">
-          <h2 id="company-title">Request company verification (L1)</h2>
+          <h2 id="company-title">Step 3 (optional): get your company verified (L1)</h2>
           <p className="hint">We only ask for what a reviewer needs. This is reviewed manually.</p>
           <TextField
             label="Legal name"

@@ -472,3 +472,8 @@ h2 {
     transition: none !important;
   }
 }
+.card--highlight {
+  border-color: var(--brand);
+  border-width: 2px;
+  background: #f1f7fe;
+}
