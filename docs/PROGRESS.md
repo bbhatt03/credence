@@ -13,8 +13,8 @@ hosting, no external accounts until the founder decides. See ADR-0009.
 | M1 Spec + crypto core           | ✅ done                                                       |
 | M2 Registry API core            | ✅ done                                                       |
 | M3 Feed, JWKS, transparency log | ✅ done                                                       |
-| M4 Verifier + middleware        | ⏳ next                                                       |
-| M5 Web app                      | ⬜                                                            |
+| M4 Verifier + middleware        | ✅ done                                                       |
+| M5 Web app                      | ⏳ next                                                       |
 | M6 Hardening                    | ⬜                                                            |
 | M7 Deploy                       | ⬜ prepared only (no accounts)                                |
 
