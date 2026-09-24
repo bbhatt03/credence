@@ -1,0 +1,25 @@
+#!/bin/sh
+# Pre-commit: secret scan (required), forbidden files, lint, typecheck.
+# Enable with: pnpm setup:hooks
+set -eu
+
+# 1. Refuse secret-bearing files even if force-added past .gitignore.
+forbidden=$(git diff --cached --name-only --diff-filter=ACMR |
+  grep -E '(^|/)\.dev\.vars$|(^|/)\.dev\.vars\.[^/]+$|(^|/)\.env(\.[^/]+)?$|\.(pem|key|p8|p12|jwk)$|(^|/)tools/keys/out/' |
+  grep -vE '\.example$' || true)
+if [ -n "$forbidden" ]; then
+  echo "pre-commit: refusing to commit secret-bearing files:" >&2
+  echo "$forbidden" >&2
+  exit 1
+fi
+
+# 2. Secret scan of staged changes. Mandatory: no gitleaks, no commit.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed; commit blocked. See docs/MANUAL_STEPS.md §1." >&2
+  exit 1
+fi
+gitleaks git --pre-commit --staged --redact --no-banner --config .gitleaks.toml
+
+# 3. Lint + typecheck (tests run in CI and before each commit per CLAUDE.md).
+pnpm -s lint
+pnpm -s typecheck >/dev/null

@@ -1,0 +1,12 @@
+# gitleaks configuration: default rules + project allowlist.
+title = "agent-registry gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented placeholders and public test vectors"
+paths = [
+  '''pnpm-lock\.yaml''',
+]
+# Public-key-only test vectors (M1) will be allowlisted here by exact path, never by broad regex.

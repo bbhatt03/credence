@@ -1,0 +1,12 @@
+#!/bin/sh
+# Enforce Conventional Commits on the subject line.
+set -eu
+subject=$(head -n 1 "$1")
+case "$subject" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+if ! printf '%s' "$subject" | grep -Eq '^(feat|fix|test|docs|chore|ci|build|refactor|perf|style|revert)(\([a-z0-9._/-]+\))?!?: .{1,100}$'; then
+  echo "commit-msg: subject must follow Conventional Commits, e.g. 'feat(verifier): add fail-open cache'" >&2
+  echo "  got: $subject" >&2
+  exit 1
+fi
