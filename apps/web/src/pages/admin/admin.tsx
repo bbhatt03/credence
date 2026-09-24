@@ -117,6 +117,9 @@ function Decision({
       </dl>
       <TextArea
         label="Review notes"
+        info={
+          'Shown to the organization. Required when rejecting: explain what is missing or wrong.'
+        }
         hint="Required when rejecting. Visible to the organization."
         value={notes}
         onChange={(e) => {
@@ -165,7 +168,7 @@ export function AdminQueuePage() {
           <Loading />
         ) : null
       ) : queue.data.items.length === 0 ? (
-        <p>Nothing to review.</p>
+        <p className="empty">Nothing to review.</p>
       ) : (
         queue.data.items.map((item) => (
           <Decision
@@ -204,6 +207,7 @@ export function AdminOrgsPage() {
       <form className="filters" role="search" onSubmit={onSearch}>
         <TextField
           label="Search"
+          info={'Organization name, domain, or organization id (starts with org_).'}
           value={text}
           onChange={(e) => {
             setText(e.target.value);
@@ -268,6 +272,9 @@ function StatusControls({
     <div className="controls">
       <Select
         label="Reason"
+        info={
+          'Recorded with the change in the audit log and, as a code only, in the public transparency log.'
+        }
         value={reason}
         onChange={(e) => {
           setReason(e.target.value);
@@ -427,6 +434,7 @@ export function AdminAbusePage() {
       <AdminNav />
       <Select
         label="Show"
+        info={'Filter abuse reports by their triage state.'}
         value={status}
         onChange={(e) => {
           navigate(`/admin/abuse?status=${e.target.value}`);
@@ -441,7 +449,7 @@ export function AdminAbusePage() {
       {reports.data === null ? (
         <Loading />
       ) : reports.data.items.length === 0 ? (
-        <p>No reports.</p>
+        <p className="empty">No reports.</p>
       ) : (
         reports.data.items.map((report) => (
           <article key={report.id} className="card">

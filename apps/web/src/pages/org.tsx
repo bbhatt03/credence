@@ -64,7 +64,7 @@ export function OrgPage({ orgId }: { readonly orgId: string }) {
         ) : null
       ) : (
         <>
-          <p>
+          <p className="badges">
             <span className="muted">{org.data.primary_domain}</span>{' '}
             <LevelBadge level={org.data.verification_level} />{' '}
             <StatusBadge status={org.data.status} />
@@ -93,20 +93,64 @@ export function OrgPage({ orgId }: { readonly orgId: string }) {
 }
 
 function Overview({ org }: { readonly org: Organization }) {
-  const next =
-    org.verification_level === null
-      ? { text: `Prove control of ${org.primary_domain} to reach L0.`, tab: 'domains' }
-      : org.verification_level === 'L0'
-        ? { text: 'Register agents, then request company verification to reach L1.', tab: 'agents' }
-        : { text: 'Your organization is a verified company.', tab: 'agents' };
+  const agents = useAsync(
+    () => api<PageOf<Agent>>('GET', `/v1/orgs/${org.id}/agents?limit=1`),
+    [org.id],
+  );
+  const hasAgent = (agents.data?.items.length ?? 0) > 0;
+  const steps = [
+    {
+      done: org.verification_level !== null,
+      title: `Prove you own ${org.primary_domain}`,
+      text: 'Shows servers the agent really comes from your website. Gives you the L0 · Domain badge.',
+      tab: 'domains',
+      action: 'Verify domain',
+    },
+    {
+      done: hasAgent,
+      title: 'Register your AI agent',
+      text: 'Lists your agent in the signed feed that MCP servers check.',
+      tab: 'agents',
+      action: 'Register agent',
+    },
+    {
+      done: org.verification_level === 'L1' || org.verification_level === 'L2',
+      title: 'Get your company verified (optional)',
+      text: 'A registry reviewer confirms your legal company. Gives you the L1 · Company badge.',
+      tab: 'company',
+      action: 'Request verification',
+    },
+  ];
+  const next = steps.find((step) => !step.done);
   return (
     <div>
-      <Alert kind="info">
-        {next.text} <Link to={`/orgs/${org.id}?tab=${next.tab}`}>Continue →</Link>
-      </Alert>
-      <dl className="details">
+      <h2>Getting started</h2>
+      <ol className="steps">
+        {steps.map((step, index) => (
+          <li key={step.tab}>
+            <span
+              className={step.done ? 'steps__marker steps__marker--done' : 'steps__marker'}
+              aria-hidden="true"
+            >
+              {step.done ? '✓' : String(index + 1)}
+            </span>
+            <div className="steps__body">
+              <strong>{step.title}</strong>
+              <span className="visually-hidden">{step.done ? ' (done)' : ' (to do)'}</span>
+              <p>{step.text}</p>
+            </div>
+            {!step.done && step === next ? (
+              <Link className="button button--small" to={`/orgs/${org.id}?tab=${step.tab}`}>
+                {step.action}
+              </Link>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+      <h2>Organization details</h2>
+      <dl className="details card">
         <dt>Legal name</dt>
-        <dd>{org.legal_name ?? '— (set by company verification)'}</dd>
+        <dd>{org.legal_name ?? '— (added by company verification)'}</dd>
         <dt>Country</dt>
         <dd>{org.country ?? '—'}</dd>
         <dt>Abuse contact</dt>
@@ -247,7 +291,7 @@ function Domains({ org, onChange }: { readonly org: Organization; readonly onCha
       {list.data === null ? (
         <Loading />
       ) : list.data.items.length === 0 ? (
-        <p>No domains yet.</p>
+        <p className="empty">No domains yet.</p>
       ) : (
         <table className="table">
           <caption className="visually-hidden">Domain verifications</caption>
@@ -332,6 +376,9 @@ function Domains({ org, onChange }: { readonly org: Organization; readonly onCha
         </h2>
         <TextField
           label="Domain"
+          info={
+            "A domain your company controls, such as acme.com. Your agent's address must be on this domain or one of its subdomains (for example ai.acme.com)."
+          }
           value={domain}
           onChange={(e) => {
             setDomain(e.target.value);
@@ -341,6 +388,9 @@ function Domains({ org, onChange }: { readonly org: Organization; readonly onCha
         />
         <Select
           label="Method"
+          info={
+            "DNS TXT record: add a small text record in your domain provider's settings (GoDaddy, Namecheap, Cloudflare, Google Domains… look for “DNS” or “DNS records”); your IT person or web host can do it in a minute. Well-known file: upload a small text file to your website at the address we show. Choose whichever is easier for you."
+          }
           value={method}
           onChange={(e) => {
             setMethod(e.target.value === 'well_known' ? 'well_known' : 'dns_txt');
@@ -405,7 +455,7 @@ function Agents({ org }: { readonly org: Organization }) {
       {list.data === null ? (
         <Loading />
       ) : list.data.items.length === 0 ? (
-        <p>No agents registered yet.</p>
+        <p className="empty">No agents registered yet.</p>
       ) : (
         <table className="table">
           <caption className="visually-hidden">Agents</caption>
@@ -452,6 +502,9 @@ function Agents({ org }: { readonly org: Organization }) {
           <h2 id="register-agent-title">Step 2: register your AI agent</h2>
           <TextField
             label="Agent name"
+            info={
+              'What your AI agent is called, the way your users know it, for example “Acme Assistant”. It is shown in the directory and on login consent screens.'
+            }
             placeholder="e.g. Acme Assistant"
             value={name}
             onChange={(e) => {
@@ -462,6 +515,9 @@ function Agents({ org }: { readonly org: Organization }) {
           />
           <TextField
             label="Agent ID address (client_id)"
+            info={
+              'The web address that identifies your agent when it connects to MCP servers (its OAuth “client_id”). Your developers publish a small JSON file there called a Client ID Metadata Document. Ask them for the client_id your agent uses: it starts with https:// and is on your verified domain.'
+            }
             hint={
               demoHosted
                 ? 'Filled in for you. In the local demo, the small description file your agent publishes at this address is created automatically.'
@@ -477,6 +533,9 @@ function Agents({ org }: { readonly org: Organization }) {
           />
           <TextArea
             label="Description (optional)"
+            info={
+              'One or two sentences about what the agent does. Optional; shown in the directory.'
+            }
             value={description}
             onChange={(e) => {
               setDescription(e.target.value);
@@ -569,6 +628,9 @@ function Company({ org, onChange }: { readonly org: Organization; readonly onCha
           <p className="hint">We only ask for what a reviewer needs. This is reviewed manually.</p>
           <TextField
             label="Legal name"
+            info={
+              "Your company's official registered name, exactly as on your incorporation documents or business-register entry, for example “Acme Incorporated”. It usually ends in Inc., LLC, Ltd, GmbH or similar."
+            }
             value={form.legal_name}
             onChange={(e) => {
               set('legal_name')(e.target.value);
@@ -578,6 +640,9 @@ function Company({ org, onChange }: { readonly org: Organization; readonly onCha
           />
           <TextField
             label="Country (ISO code)"
+            info={
+              'The two-letter code of the country where the company is registered: US, GB, DE, FR, CA, IN, AU and so on.'
+            }
             value={form.country}
             onChange={(e) => {
               set('country')(e.target.value);
@@ -589,6 +654,9 @@ function Company({ org, onChange }: { readonly org: Organization; readonly onCha
           />
           <TextField
             label="Registration number (optional)"
+            info={
+              "The number your government's business register gave your company: for example the EIN or state file number (US), the company number from Companies House (UK), or the Handelsregister number (Germany). It is on your certificate of incorporation, or search your company name in the official register. Optional, but it speeds up the review."
+            }
             value={form.registration_number}
             onChange={(e) => {
               set('registration_number')(e.target.value);
@@ -597,6 +665,9 @@ function Company({ org, onChange }: { readonly org: Organization; readonly onCha
           />
           <TextField
             label="Abuse contact email"
+            info={
+              'An inbox people can write to if your agent misbehaves, for example abuse@yourcompany.com or security@yourcompany.com. Someone must read it. It is not shown publicly.'
+            }
             type="email"
             value={form.abuse_contact_email}
             onChange={(e) => {
@@ -607,6 +678,9 @@ function Company({ org, onChange }: { readonly org: Organization; readonly onCha
           />
           <TextField
             label="Evidence URL (optional)"
+            info={
+              "A link that helps the reviewer confirm your company, such as your entry in an official business register (Companies House, OpenCorporates, your state's business search) or your website's legal/imprint page. Optional."
+            }
             type="url"
             hint="e.g. your company's page in an official business register."
             value={form.evidence_url}
@@ -617,6 +691,9 @@ function Company({ org, onChange }: { readonly org: Organization; readonly onCha
           />
           <TextArea
             label="Notes for the reviewer (optional)"
+            info={
+              'Anything else the reviewer should know, for example a former company name. Optional.'
+            }
             value={form.notes}
             onChange={(e) => {
               set('notes')(e.target.value);
@@ -711,6 +788,9 @@ function Members({ org }: { readonly org: Organization }) {
           <h2 id="add-member-title">Add a member</h2>
           <TextField
             label="GitHub username"
+            info={
+              "Your colleague's GitHub username: the name at the end of their profile address, github.com/their-name. They must have signed in here once before you can add them."
+            }
             hint="They must have signed in once."
             value={login}
             onChange={(e) => {
@@ -721,6 +801,9 @@ function Members({ org }: { readonly org: Organization }) {
           />
           <Select
             label="Role"
+            info={
+              'Owners can add or remove members, request company verification and revoke agents. Members can register and manage agents.'
+            }
             value={role}
             onChange={(e) => {
               setRole(e.target.value === 'owner' ? 'owner' : 'member');

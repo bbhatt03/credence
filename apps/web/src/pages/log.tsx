@@ -113,7 +113,7 @@ export function LogPage() {
       {checkpoints.data === null ? (
         <Loading />
       ) : checkpoints.data.items.length === 0 ? (
-        <p>No checkpoint yet (they are signed daily).</p>
+        <p className="empty">No checkpoint yet (they are signed daily).</p>
       ) : (
         <ul className="plain-list">
           {checkpoints.data.items.map((checkpoint) => (

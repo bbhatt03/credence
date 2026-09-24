@@ -136,6 +136,15 @@ test('public pages are accessible and served with a strict CSP', async ({ page }
   expect(problems).toEqual([]);
 });
 
+test('public pages stay accessible in dark mode', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  for (const path of ['/', '/directory', '/spec', '/login', '/report', '/log']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expectAccessible(page);
+  }
+});
+
 test('protected pages redirect to sign in, and admin pages are refused to builders', async ({
   browser,
   page,

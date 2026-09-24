@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -19,9 +20,13 @@ export function Page({
   title,
   children,
   lead,
+  eyebrow,
+  actions,
 }: {
   readonly title: string;
   readonly lead?: ReactNode;
+  readonly eyebrow?: ReactNode;
+  readonly actions?: ReactNode;
   readonly children: ReactNode;
 }) {
   useEffect(() => {
@@ -29,8 +34,14 @@ export function Page({
   }, [title]);
   return (
     <section className="page" aria-labelledby="page-title">
-      <h1 id="page-title">{title}</h1>
-      {lead === undefined ? null : <p className="lead">{lead}</p>}
+      <header className="page-header">
+        <div className="page-header__text">
+          {eyebrow === undefined ? null : <div className="eyebrow">{eyebrow}</div>}
+          <h1 id="page-title">{title}</h1>
+          {lead === undefined ? null : <p className="lead">{lead}</p>}
+        </div>
+        {actions === undefined ? null : <div className="page-header__actions">{actions}</div>}
+      </header>
       {children}
     </section>
   );
@@ -70,7 +81,7 @@ export function LevelBadge({ level }: { readonly level: Level | null }) {
 }
 
 export function StatusBadge({ status }: { readonly status: Status }) {
-  return <span className={`badge badge--${status}`}>{status}</span>;
+  return <span className={`badge badge--dot badge--${status}`}>{status}</span>;
 }
 
 export function Button({
@@ -87,8 +98,66 @@ export function Button({
       aria-busy={busy}
       {...rest}
     >
+      {busy ? <span className="spinner" aria-hidden="true" /> : null}
       {children}
     </button>
+  );
+}
+
+/**
+ * A small "?" button that opens a help popover explaining what a field means and where to find the
+ * information. Closes on Escape, on a click outside, or with its own button.
+ */
+export function InfoTip({ children }: { readonly children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const root = useRef<HTMLSpanElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointer = (event: MouseEvent): void => {
+      if (
+        root.current !== null &&
+        event.target instanceof Node &&
+        !root.current.contains(event.target)
+      )
+        setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  return (
+    <span className="infotip" ref={root}>
+      <button
+        ref={button}
+        type="button"
+        className="infotip__button"
+        aria-label="More information"
+        aria-expanded={open}
+        aria-controls={id}
+        title="More information"
+        onClick={() => {
+          setOpen((value) => !value);
+        }}
+      >
+        ?
+      </button>
+      {open ? (
+        <span id={id} className="infotip__panel" role="note">
+          {children}
+        </span>
+      ) : null}
+    </span>
   );
 }
 
@@ -96,12 +165,32 @@ interface FieldShell {
   readonly label: string;
   readonly hint?: ReactNode;
   readonly error?: string | undefined;
+  /** Help shown in a click-to-open popover next to the label. */
+  readonly info?: ReactNode;
+}
+
+function FieldLabel({
+  htmlFor,
+  label,
+  info,
+}: {
+  readonly htmlFor: string;
+  readonly label: string;
+  readonly info?: ReactNode;
+}) {
+  return (
+    <div className="field__label-row">
+      <label htmlFor={htmlFor}>{label}</label>
+      {info === undefined ? null : <InfoTip>{info}</InfoTip>}
+    </div>
+  );
 }
 
 export function TextField({
   label,
   hint,
   error,
+  info,
   ...input
 }: FieldShell & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
@@ -109,7 +198,7 @@ export function TextField({
   const errorId = `${id}-error`;
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      <FieldLabel htmlFor={id} label={label} info={info} />
       <input
         id={id}
         aria-invalid={error === undefined ? undefined : true}
@@ -137,12 +226,13 @@ export function TextField({
 export function TextArea({
   label,
   hint,
+  info,
   ...input
 }: FieldShell & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const id = useId();
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      <FieldLabel htmlFor={id} label={label} info={info} />
       <textarea
         id={id}
         aria-describedby={hint === undefined ? undefined : `${id}-hint`}
@@ -159,16 +249,38 @@ export function TextArea({
 
 export function Select({
   label,
+  info,
+  hint,
   children,
   ...input
 }: FieldShell & SelectHTMLAttributes<HTMLSelectElement>) {
   const id = useId();
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <select id={id} {...input}>
+      <FieldLabel htmlFor={id} label={label} info={info} />
+      <select id={id} aria-describedby={hint === undefined ? undefined : `${id}-hint`} {...input}>
         {children}
       </select>
+      {hint === undefined ? null : (
+        <p id={`${id}-hint`} className="hint">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function Checkbox({
+  label,
+  info,
+  ...input
+}: FieldShell & InputHTMLAttributes<HTMLInputElement>) {
+  const id = useId();
+  return (
+    <div className="checkbox">
+      <input id={id} type="checkbox" {...input} />
+      <label htmlFor={id}>{label}</label>
+      {info === undefined ? null : <InfoTip>{info}</InfoTip>}
     </div>
   );
 }
@@ -181,7 +293,7 @@ export function CopyValue({ label, value }: { readonly label: string; readonly v
       <span className="copy__label">{label}</span>
       <code className="copy__value">{value}</code>
       <Button
-        className="button--small"
+        className="button--small button--secondary"
         onClick={() => {
           void navigator.clipboard.writeText(value).then(() => {
             setCopied(true);

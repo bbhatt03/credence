@@ -42,6 +42,9 @@ export function ReportPage() {
       <form onSubmit={onSubmit} className="form">
         <TextField
           label="Agent"
+          info={
+            "The agent's ID (it starts with agt_ and is shown on its directory page) or its client_id web address. You can find both in the Directory."
+          }
           hint="An agent id (agt_…) or the agent's client_id URL."
           value={target}
           onChange={(e) => {
@@ -52,6 +55,9 @@ export function ReportPage() {
         />
         <Select
           label="Category"
+          info={
+            'Pick the closest match. “Impersonation” if it pretends to be someone else, “Spam” for excessive or unwanted requests.'
+          }
           value={category}
           onChange={(e) => {
             setCategory(e.target.value);
@@ -65,6 +71,9 @@ export function ReportPage() {
         </Select>
         <TextArea
           label="What happened?"
+          info={
+            "Describe what the agent did, when, and where. Please don't paste passwords, private data or full request logs."
+          }
           value={description}
           onChange={(e) => {
             setDescription(e.target.value);
@@ -75,6 +84,9 @@ export function ReportPage() {
         />
         <TextField
           label="Your contact (optional)"
+          info={
+            'Optional email address in case the registry needs more details from you. It is never published.'
+          }
           type="email"
           hint="Only used if we need more information."
           value={contact}

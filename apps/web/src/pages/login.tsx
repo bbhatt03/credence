@@ -4,7 +4,7 @@ import { api } from '../api.ts';
 import { useDevMode } from '../dev.ts';
 import { navigate, useLocation } from '../router.tsx';
 import { useSession } from '../session.tsx';
-import { ActionFeedback, Alert, Button, Page, TextField, useAction } from '../ui.tsx';
+import { ActionFeedback, Alert, Button, Checkbox, Page, TextField, useAction } from '../ui.tsx';
 
 const ERRORS: Record<string, string> = {
   state_mismatch: 'The sign-in link was not started from this browser. Please try again.',
@@ -73,6 +73,9 @@ export function LoginPage() {
             <form className="form" onSubmit={onCustom}>
               <TextField
                 label="Demo username"
+                info={
+                  'Any short name using letters, numbers and dashes, for example jane-doe. It only exists in this local demo.'
+                }
                 value={login}
                 onChange={(e) => {
                   setLogin(e.target.value);
@@ -81,17 +84,16 @@ export function LoginPage() {
                 pattern="[A-Za-z0-9-]{1,39}"
                 autoComplete="username"
               />
-              <div className="checkbox">
-                <input
-                  id="dev-admin"
-                  type="checkbox"
-                  checked={admin}
-                  onChange={(e) => {
-                    setAdmin(e.target.checked);
-                  }}
-                />
-                <label htmlFor="dev-admin">Make this user a registry reviewer (admin)</label>
-              </div>
+              <Checkbox
+                label="Make this user a registry reviewer (admin)"
+                checked={admin}
+                onChange={(e) => {
+                  setAdmin(e.target.checked);
+                }}
+                info={
+                  'Reviewers (admins) approve company-verification requests and can suspend or revoke agents. On the real site only registry staff have this role.'
+                }
+              />
               <Button type="submit" busy={action.busy}>
                 Sign in with this name
               </Button>

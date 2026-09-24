@@ -62,7 +62,14 @@ export function AgentPage({ agentId }: { readonly agentId: string }) {
   };
 
   return (
-    <Page title={data?.name ?? 'Agent'}>
+    <Page
+      title={data?.name ?? 'Agent'}
+      eyebrow={
+        data === null ? undefined : (
+          <Link to={`/orgs/${data.org_id}?tab=agents`}>← Organization</Link>
+        )
+      }
+    >
       <ErrorAlert error={agent.error} />
       {data === null ? (
         agent.loading ? (
@@ -70,9 +77,8 @@ export function AgentPage({ agentId }: { readonly agentId: string }) {
         ) : null
       ) : (
         <>
-          <p>
-            <LevelBadge level={data.level} /> <StatusBadge status={data.effective_status} />{' '}
-            <Link to={`/orgs/${data.org_id}?tab=agents`}>← Organization</Link>
+          <p className="badges">
+            <LevelBadge level={data.level} /> <StatusBadge status={data.effective_status} />
           </p>
           {/* Outside the revoke section, which disappears once the agent is revoked. */}
           <ActionFeedback error={revoke.error} message={revoke.message} />
@@ -83,7 +89,7 @@ export function AgentPage({ agentId }: { readonly agentId: string }) {
               automatically.
             </Alert>
           )}
-          <dl className="details">
+          <dl className="details card">
             <dt>Client ID (CIMD URL)</dt>
             <dd className="mono">{data.cimd_url}</dd>
             <dt>Document hash (SHA-256 of canonical JSON)</dt>
@@ -113,6 +119,9 @@ export function AgentPage({ agentId }: { readonly agentId: string }) {
                 <h2 id="rename-title">Rename</h2>
                 <TextField
                   label="Name"
+                  info={
+                    'What your AI agent is called, the way your users know it. Shown in the directory.'
+                  }
                   value={name ?? data.name}
                   onChange={(e) => {
                     setName(e.target.value);
@@ -139,6 +148,9 @@ export function AgentPage({ agentId }: { readonly agentId: string }) {
                   <div className="form">
                     <Select
                       label="Reason"
+                      info={
+                        'Why you are revoking it. Choose “Key compromise” if its credentials may have leaked, or “No longer in use” if you retired it. Only the reason code is recorded in the public log.'
+                      }
                       value={reason}
                       onChange={(e) => {
                         setReason(e.target.value);

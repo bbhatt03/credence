@@ -1,55 +1,114 @@
 import { Link } from '../router.tsx';
-import { Page } from '../ui.tsx';
+import { useEffect } from 'react';
+
+function VerificationPreview() {
+  return (
+    <div className="preview" aria-hidden="true">
+      <div className="preview__bar">
+        <span className="preview__dot" />
+        <span className="preview__dot" />
+        <span className="preview__dot" />
+        <span className="preview__title">verifier.check(client_id)</span>
+      </div>
+      <div className="preview__body">
+        <div className="preview__row">
+          <span>client_id</span>
+          <span className="mono">https://ai.acme.com/oauth/client.json</span>
+        </div>
+        <div className="preview__verdict">
+          <span className="preview__check">✓</span>
+          <span>
+            <strong>Acme Inc</strong>
+            Verified company · L1 · active
+          </span>
+        </div>
+        <div className="preview__row">
+          <span>Domain</span>
+          <span>acme.com (proven)</span>
+        </div>
+        <div className="preview__row">
+          <span>Checked</span>
+          <span>locally, against a signed feed</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function HomePage() {
+  useEffect(() => {
+    document.title = 'Agent Registry — verified companies behind AI agents';
+  }, []);
   return (
-    <Page
-      title="Know who is behind an AI agent"
-      lead="A neutral, signed registry of the companies behind MCP clients — so servers can set access policy by verified identity instead of hand-kept allowlists."
-    >
-      <div className="cards">
-        <article className="card">
-          <h2>For agent builders</h2>
-          <p>
-            Prove your domain, register your agent's Client ID Metadata Document, and get your
-            company verified.
+    <section className="page page--home" aria-labelledby="page-title">
+      <div className="hero">
+        <div>
+          <div className="eyebrow">Trust layer for AI agents</div>
+          <h1 id="page-title">Know which company is behind every AI agent.</h1>
+          <p className="lead">
+            A neutral registry that verifies the organizations behind MCP clients. Servers check any
+            agent locally against a signed feed — no allowlists to maintain, and no traffic ever
+            leaves your infrastructure.
           </p>
-          <Link className="button" to="/dashboard">
-            Register an agent
-          </Link>
-        </article>
-        <article className="card">
-          <h2>For MCP servers and APIs</h2>
-          <p>
-            Check any <code>client_id</code> locally against a signed feed with the open-source
-            verifier. Your traffic never leaves your infrastructure, and the check fails open.
-          </p>
-          <Link className="button button--secondary" to="/spec">
-            How verification works
-          </Link>
-        </article>
-        <article className="card">
-          <h2>For everyone</h2>
-          <p>
-            Browse the directory and audit every change in the append-only, hash-chained
-            transparency log.
-          </p>
-          <Link className="button button--secondary" to="/directory">
-            Browse the directory
-          </Link>
-        </article>
+          <div className="hero__actions">
+            <Link className="button button--large" to="/dashboard">
+              Register your agent
+            </Link>
+            <Link className="button button--large button--secondary" to="/directory">
+              Browse the directory
+            </Link>
+          </div>
+          <p className="hero__note">Free for agent builders. Open-source verifier for servers.</p>
+        </div>
+        <VerificationPreview />
       </div>
-      <h2>Verification levels</h2>
-      <dl className="levels">
-        <dt>L0 · Domain</dt>
-        <dd>The builder proved control of the domain that hosts the agent's metadata document.</dd>
-        <dt>L1 · Company</dt>
-        <dd>
-          L0, plus the legal company was reviewed by the registry and an abuse contact is on file.
-        </dd>
-        <dt>L2 · Hardened</dt>
-        <dd>Reserved for key-management attestation (not issued yet).</dd>
-      </dl>
-    </Page>
+
+      <h2 className="section-title">How it works</h2>
+      <div className="features">
+        <div className="feature">
+          <span className="step-number">01</span>
+          <h3>Builders prove who they are</h3>
+          <p>
+            Companies prove they control their domain, register their agent, and can have their
+            legal entity reviewed.
+          </p>
+        </div>
+        <div className="feature">
+          <span className="step-number">02</span>
+          <h3>The registry signs a feed</h3>
+          <p>
+            Every verified agent is published in a cryptographically signed list, backed by an
+            offline root key.
+          </p>
+        </div>
+        <div className="feature">
+          <span className="step-number">03</span>
+          <h3>Servers decide locally</h3>
+          <p>
+            MCP servers and APIs check the calling agent in microseconds and set their own policy by
+            verification level.
+          </p>
+        </div>
+      </div>
+
+      <h2 className="section-title">Verification levels</h2>
+      <div className="levels-table">
+        <div className="level-card">
+          <span className="badge badge--l0">L0 · Domain</span>
+          <p>The builder proved control of the domain that hosts the agent.</p>
+        </div>
+        <div className="level-card">
+          <span className="badge badge--l1">L1 · Company</span>
+          <p>
+            Domain proven, and the legal company reviewed by the registry, with an abuse contact on
+            file.
+          </p>
+        </div>
+        <div className="level-card">
+          <span className="badge badge--l2">L2 · Hardened</span>
+          <p>Reserved for key-management attestation. Not issued yet.</p>
+        </div>
+      </div>
+    </section>
   );
 }

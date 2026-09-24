@@ -39,7 +39,9 @@ export function DashboardPage() {
   return (
     <Page title="Your organizations" lead={`Signed in as ${me.user.github_login}.`}>
       {me.organizations.length === 0 ? (
-        <p>You are not part of any organization yet. Create one to register your AI agent.</p>
+        <p className="empty">
+          You are not part of any organization yet. Create one to register your AI agent.
+        </p>
       ) : (
         <ul className="org-list">
           {me.organizations.map((org) => (
@@ -61,6 +63,9 @@ export function DashboardPage() {
         <h2 id="create-org-title">Create an organization</h2>
         <TextField
           label="Company name"
+          info={
+            'The name people know your company by, for example “Acme Inc”. It appears next to your agents in the public directory. Your full legal name is only asked for later, if you request company verification.'
+          }
           value={displayName}
           onChange={(e) => {
             setDisplayName(e.target.value);
@@ -71,6 +76,9 @@ export function DashboardPage() {
         />
         <TextField
           label="Company website domain"
+          info={
+            "Your company's main website address without “https://” or “www.”, for example acme.com. You can copy it from your browser's address bar when you are on your company website. In the next step you prove you control it. In the local demo a pretend address ending in .example is filled in for you."
+          }
           hint={
             dev
               ? 'Filled in for you in the local demo (a pretend domain ending in .example). On the real site you would enter your own, e.g. acme.com.'

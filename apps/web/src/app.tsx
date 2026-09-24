@@ -98,10 +98,11 @@ function Content() {
 function Header() {
   const { me, logout } = useSession();
   const { pathname } = useLocation();
-  const nav: [string, string][] = [
+  // Secondary links are hidden on phones; the footer carries them.
+  const nav: [string, string, boolean?][] = [
     ['/directory', 'Directory'],
-    ['/log', 'Transparency log'],
-    ['/spec', 'How it works'],
+    ['/log', 'Transparency log', true],
+    ['/spec', 'How it works', true],
   ];
   if (me !== null) nav.push(['/dashboard', 'Dashboard']);
   if (me?.user.role === 'admin') nav.push(['/admin', 'Admin']);
@@ -110,22 +111,29 @@ function Header() {
       <div className="container header-row">
         <Link to="/" className="brand">
           <span className="brand__mark" aria-hidden="true">
-            ✓
-          </span>{' '}
+            AR
+          </span>
           Agent Registry
         </Link>
         <nav aria-label="Main">
           <ul className="nav">
-            {nav.map(([to, label]) => (
-              <li key={to}>
-                <Link to={to} aria-current={pathname.startsWith(to) ? 'page' : undefined}>
+            {nav.map(([to, label, secondary]) => (
+              <li key={to} className={secondary === true ? 'nav__secondary' : undefined}>
+                <Link
+                  to={to}
+                  aria-current={
+                    pathname === to || pathname.startsWith(`${to}/`) ? 'page' : undefined
+                  }
+                >
                   {label}
                 </Link>
               </li>
             ))}
             <li>
               {me === null ? (
-                <Link to="/login">Sign in</Link>
+                <Link to="/login" className="nav__cta">
+                  Sign in
+                </Link>
               ) : (
                 <Button
                   className="button--link"
@@ -157,9 +165,14 @@ export function App() {
         <Content />
       </main>
       <footer className="site-footer">
-        <div className="container">
-          <Link to="/report">Report abuse</Link> · <a href="/v1/openapi.json">API</a> ·{' '}
-          <Link to="/log">Transparency log</Link>
+        <div className="container footer-row">
+          <span>Agent Registry — a neutral registry of the companies behind AI agents.</span>
+          <nav aria-label="Footer">
+            <Link to="/spec">How it works</Link>
+            <Link to="/log">Transparency log</Link>
+            <Link to="/report">Report abuse</Link>
+            <a href="/v1/openapi.json">API</a>
+          </nav>
         </div>
       </footer>
     </>

@@ -19,6 +19,8 @@ export default defineConfig({
     baseURL: 'http://localhost:5173',
     trace: 'retain-on-failure',
     ...devices['Desktop Chrome'],
+    // Transitions off, so axe never measures colours mid-animation.
+    contextOptions: { reducedMotion: 'reduce' },
   },
   webServer: [
     {

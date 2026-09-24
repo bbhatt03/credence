@@ -53,6 +53,7 @@ export function DirectoryPage() {
       <form className="filters" onSubmit={onSubmit} role="search">
         <TextField
           label="Search"
+          info={'Search by agent name, company name, domain or client_id address.'}
           name="q"
           value={q}
           onChange={(event) => {
@@ -63,6 +64,9 @@ export function DirectoryPage() {
         />
         <Select
           label="Level"
+          info={
+            'L0 means the builder proved control of the domain. L1 means the registry also verified the legal company.'
+          }
           value={level}
           onChange={(event) => {
             setLevel(event.target.value);
@@ -74,6 +78,9 @@ export function DirectoryPage() {
         </Select>
         <Select
           label="Status"
+          info={
+            'Active agents are vouched for. Suspended agents temporarily are not; revoked agents permanently are not.'
+          }
           value={status}
           onChange={(event) => {
             setStatus(event.target.value);
@@ -89,7 +96,7 @@ export function DirectoryPage() {
       <ErrorAlert error={error} />
       {loading ? <Loading /> : null}
       {data === null ? null : data.items.length === 0 ? (
-        <p>No agents match.</p>
+        <p className="empty">No agents match.</p>
       ) : (
         <table className="table">
           <caption className="visually-hidden">Registered agents</caption>
@@ -144,15 +151,15 @@ export function DirectoryAgentPage({ agentId }: { readonly agentId: string }) {
     [agentId],
   );
   return (
-    <Page title={data?.name ?? 'Agent'}>
+    <Page title={data?.name ?? 'Agent'} eyebrow={<Link to="/directory">← Directory</Link>}>
       <ErrorAlert error={error} />
       {loading ? <Loading /> : null}
       {data === null ? null : (
         <>
-          <p>
+          <p className="badges">
             <LevelBadge level={data.level} /> <StatusBadge status={data.status} />
           </p>
-          <dl className="details">
+          <dl className="details card">
             <dt>Organization</dt>
             <dd>
               {data.org.display_name} ({data.org.domain}
