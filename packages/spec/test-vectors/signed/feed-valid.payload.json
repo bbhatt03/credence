@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "serial": 42,
+  "issued_at": "2026-06-01T00:00:00Z",
+  "expires_at": "2026-06-02T00:00:00Z",
+  "log_checkpoint": {
+    "seq": 4,
+    "root_hash": "4dc168a2a392c5bdba0d9979bd41eb775cb15cdd8d96f586db2fd0a8dac416f9"
+  },
+  "agents": [
+    {
+      "agent_id": "agt_01J0000000000000000000ACME",
+      "cimd_url": "https://ai.acme.example/oauth/client.json",
+      "issuer_url": null,
+      "org": {
+        "display_name": "Acme Inc",
+        "domain": "acme.example",
+        "country": "US"
+      },
+      "level": "L1",
+      "status": "active",
+      "updated_at": "2026-05-01T00:00:00Z"
+    },
+    {
+      "agent_id": "agt_01J0000000000000000000BETA",
+      "cimd_url": "https://agent.beta.example/cimd.json",
+      "issuer_url": "https://issuer.beta.example",
+      "org": {
+        "display_name": "Beta Labs",
+        "domain": "beta.example",
+        "country": null
+      },
+      "level": "L0",
+      "status": "active",
+      "updated_at": "2026-05-02T00:00:00Z"
+    },
+    {
+      "agent_id": "agt_01J000000000000000000GAMMA",
+      "cimd_url": "https://bot.gamma.example/client.json",
+      "issuer_url": null,
+      "org": {
+        "display_name": "Gamma GmbH",
+        "domain": "gamma.example",
+        "country": "DE"
+      },
+      "level": "L1",
+      "status": "suspended",
+      "updated_at": "2026-05-03T00:00:00Z"
+    },
+    {
+      "agent_id": "agt_01J000000000000000000DE1TA",
+      "cimd_url": "https://delta.example/client.json",
+      "issuer_url": null,
+      "org": {
+        "display_name": "Delta Ltd",
+        "domain": "delta.example",
+        "country": "GB"
+      },
+      "level": "L0",
+      "status": "revoked",
+      "updated_at": "2026-05-04T00:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "entry": {
+      "seq": 1,
+      "type": "agent_registered",
+      "subject_id": "agt_01J0000000000000000000ACME",
+      "data": {
+        "level": "L0"
+      },
+      "created_at": "2026-04-01T00:00:00Z"
+    },
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "entry_hash": "32b31f87aef58833200a92dd832a2376b20116e653f85f55f2da5d32621a2c13"
+  },
+  {
+    "entry": {
+      "seq": 2,
+      "type": "level_changed",
+      "subject_id": "agt_01J0000000000000000000ACME",
+      "data": {
+        "from": "L0",
+        "to": "L1"
+      },
+      "created_at": "2026-04-02T00:00:00Z"
+    },
+    "prev_hash": "32b31f87aef58833200a92dd832a2376b20116e653f85f55f2da5d32621a2c13",
+    "entry_hash": "c3315facab7704724954547e1294b01bf2ed99fe7833d0e479fe7c94610f2942"
+  },
+  {
+    "entry": {
+      "seq": 3,
+      "type": "status_changed",
+      "subject_id": "agt_01J000000000000000000GAMMA",
+      "data": {
+        "from": "active",
+        "to": "suspended"
+      },
+      "created_at": "2026-04-03T00:00:00Z"
+    },
+    "prev_hash": "c3315facab7704724954547e1294b01bf2ed99fe7833d0e479fe7c94610f2942",
+    "entry_hash": "9dc35b599187a84a1dc3b195117a5a44b5921f7caf9fdb0161da13587e224a3c"
+  },
+  {
+    "entry": {
+      "seq": 4,
+      "type": "revocation",
+      "subject_id": "agt_01J000000000000000000DE1TA",
+      "data": {
+        "reason_code": "key_compromise"
+      },
+      "created_at": "2026-04-04T00:00:00Z"
+    },
+    "prev_hash": "9dc35b599187a84a1dc3b195117a5a44b5921f7caf9fdb0161da13587e224a3c",
+    "entry_hash": "4dc168a2a392c5bdba0d9979bd41eb775cb15cdd8d96f586db2fd0a8dac416f9"
+  }
+]

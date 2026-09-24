@@ -8,10 +8,12 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "vectors:generate": "node scripts/generate-signed-vectors.ts"
   },
   "dependencies": {
     "@agent-registry/spec": "workspace:*",
     "jose": "6.2.12"
-  }
+  },
+  "description": "Internal crypto helpers: RFC 8785 JCS, SHA-256, EdDSA JWS, key certification, hash chain."
 }

@@ -1,0 +1,18 @@
+{
+  "keys": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw",
+      "kid": "FtIu-VbGrfe_KB6CH7GNwODB72MNxj_ml11dEvO-7kk",
+      "use": "sig",
+      "alg": "EdDSA"
+    }
+  ],
+  "certifications": {
+    "FtIu-VbGrfe_KB6CH7GNwODB72MNxj_ml11dEvO-7kk": "eyJhbGciOiJFZERTQSIsImtpZCI6ImtQcktfcW14VldhWVZBOXd3QkY2SXVvM3ZWeno3VHhIQ1R3WEJ5Z3JTNGsiLCJ0eXAiOiJmZWVkLWtleS1jZXJ0K2p3cyJ9.eyJqd2siOnsiY3J2IjoiRWQyNTUxOSIsImt0eSI6Ik9LUCIsIngiOiJQVUFYdy1oRGlWcVN0d3FuVFJ0LXZKeVlMTTh1eEphTXdNMVY4U3IwWmd3In0sImtpZCI6IkZ0SXUtVmJHcmZlX0tCNkNIN0dOd09EQjcyTU54al9tbDExZEV2Ty03a2siLCJub3RfYWZ0ZXIiOiIyMDI3LTAxLTAxVDAwOjAwOjAwWiIsIm5vdF9iZWZvcmUiOiIyMDI2LTAxLTAxVDAwOjAwOjAwWiIsInB1cnBvc2UiOiJmZWVkLXNpZ25pbmcifQ.610j7PG6YcDFRz8ngOJrnyQ-AIwbYQ-U80nBJhng4WaQSC1PcF6KAsDKk2uZy9MGkmCac8Dz2_E-I1aGnCd9DA"
+  },
+  "status": {
+    "FtIu-VbGrfe_KB6CH7GNwODB72MNxj_ml11dEvO-7kk": "active"
+  }
+}

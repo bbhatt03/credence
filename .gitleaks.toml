@@ -8,5 +8,12 @@ useDefault = true
 description = "Documented placeholders and public test vectors"
 paths = [
   '''pnpm-lock\.yaml''',
+  # Published RFC 8032/8037 test keys, used only by tests. Exact paths only — never broad regexes.
+  '''^packages/spec/test-vectors/signed/test-keys\.json$''',
+  '''^packages/spec/test-vectors/ed25519-jws-rfc8037\.json$''',
+  '''^packages/crypto/src/signed-vectors\.test-helpers\.ts$''',
+  # Signed public documents (feeds, certifications, checkpoints). JWS here are signatures over
+  # public data, not bearer credentials, so the generic "jwt" rule does not apply.
+  '''^packages/spec/test-vectors/signed/[a-z0-9-]+(\.cert)?\.jws$''',
+  '''^packages/spec/test-vectors/signed/jwks\.json$''',
 ]
-# Public-key-only test vectors (M1) will be allowlisted here by exact path, never by broad regex.
