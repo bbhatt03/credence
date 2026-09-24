@@ -1,5 +1,8 @@
 # Policies
 
-All documents here are **DRAFT — needs legal review** before publication.
+All documents here are **DRAFT — needs legal review** and are not in force.
 
-Planned (M6): `verification-policy.md`, `privacy-policy.md`, `terms-of-service.md`, `abuse-policy.md`.
+- [verification-policy.md](verification-policy.md)
+- [privacy-policy.md](privacy-policy.md)
+- [terms-of-service.md](terms-of-service.md)
+- [abuse-policy.md](abuse-policy.md)
