@@ -9,6 +9,9 @@ export interface Env {
   readonly ENVIRONMENT?: string;
   readonly APP_ORIGIN?: string;
   readonly FEED_LIFETIME_SECONDS?: string;
+  /** Comma-separated numeric GitHub user ids (immutable; logins can be re-registered by others). */
+  readonly ADMIN_GITHUB_IDS?: string;
+  /** Removed: rejected at startup so old configurations fail loudly. */
   readonly ADMIN_GITHUB_LOGINS?: string;
   readonly DEV_LOGIN_ENABLED?: string;
   readonly DEV_SIMULATED_NETWORK?: string;

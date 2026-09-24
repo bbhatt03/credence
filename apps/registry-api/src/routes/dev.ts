@@ -57,15 +57,11 @@ export function registerDevRoutes(app: OpenAPIHono<AppEnv>): void {
         (await sha256Hex(body.github_login.toLowerCase())).slice(0, 12),
         16,
       );
-      const admins = new Set(config.adminGithubLogins);
-      if (body.admin === true) {
-        admins.add(body.github_login.toLowerCase());
-      }
       const user = await upsertUser(
         c.env.DB,
         deps,
         { id: syntheticId, login: body.github_login, email: null },
-        admins,
+        body.admin === true,
       );
       await completeLogin(c, user.id, 'dev');
       return c.json({ ok: true as const }, 200);

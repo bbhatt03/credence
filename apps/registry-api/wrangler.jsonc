@@ -9,7 +9,7 @@
     "ENVIRONMENT": "development",
     "APP_ORIGIN": "http://localhost:5173",
     "FEED_LIFETIME_SECONDS": "86400",
-    "ADMIN_GITHUB_LOGINS": "",
+    "ADMIN_GITHUB_IDS": "",
     "DEV_LOGIN_ENABLED": "true",
     "DEV_SIMULATED_NETWORK": "true",
     "DOH_URL": "https://cloudflare-dns.com/dns-query",

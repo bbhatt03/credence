@@ -24,7 +24,7 @@ export interface Config {
   readonly appOrigin: string;
   readonly secureCookies: boolean;
   readonly feedLifetimeSeconds: number;
-  readonly adminGithubLogins: ReadonlySet<string>;
+  readonly adminGithubIds: ReadonlySet<number>;
   readonly devLogin: boolean;
   readonly devSimulatedNetwork: boolean;
   readonly dohUrl: string;
@@ -120,6 +120,22 @@ export function parseConfig(env: Env): Result<Config, readonly string[]> {
     errors.push('APP_ORIGIN must use https outside development');
   }
 
+  if (nonEmpty(env.ADMIN_GITHUB_LOGINS) !== undefined) {
+    errors.push(
+      'ADMIN_GITHUB_LOGINS is no longer supported (logins can be re-registered); use ADMIN_GITHUB_IDS',
+    );
+  }
+  const adminGithubIds = new Set<number>();
+  for (const raw of (env.ADMIN_GITHUB_IDS ?? '').split(',')) {
+    const value = raw.trim();
+    if (value === '') continue;
+    if (!/^[1-9]\d{0,15}$/.test(value)) {
+      errors.push('ADMIN_GITHUB_IDS must be a comma-separated list of numeric GitHub user ids');
+      break;
+    }
+    adminGithubIds.add(Number(value));
+  }
+
   const devLogin = flag(env.DEV_LOGIN_ENABLED);
   const devSimulatedNetwork = flag(env.DEV_SIMULATED_NETWORK);
   if (deployed && (devLogin || devSimulatedNetwork)) {
@@ -199,12 +215,7 @@ export function parseConfig(env: Env): Result<Config, readonly string[]> {
     appOrigin,
     secureCookies: appOrigin.startsWith('https://'),
     feedLifetimeSeconds: lifetime,
-    adminGithubLogins: new Set(
-      (env.ADMIN_GITHUB_LOGINS ?? '')
-        .split(',')
-        .map((login) => login.trim().toLowerCase())
-        .filter((login) => login !== ''),
-    ),
+    adminGithubIds,
     devLogin: devLogin && !deployed,
     devSimulatedNetwork: devSimulatedNetwork && !deployed,
     dohUrl,

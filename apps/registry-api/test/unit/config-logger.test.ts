@@ -38,7 +38,7 @@ const PRODUCTION = {
 describe('parseConfig', () => {
   it('accepts a minimal development config with defaults', () => {
     const result = parseConfig(
-      baseEnv({ DEV_LOGIN_ENABLED: 'true', ADMIN_GITHUB_LOGINS: ' Alice, bob ,' }),
+      baseEnv({ DEV_LOGIN_ENABLED: 'true', ADMIN_GITHUB_IDS: ' 583231, 9 ,' }),
     );
 
     expect(result.ok).toBe(true);
@@ -50,7 +50,7 @@ describe('parseConfig', () => {
         devLogin: true,
         github: null,
       });
-      expect([...result.value.adminGithubLogins]).toEqual(['alice', 'bob']);
+      expect([...result.value.adminGithubIds]).toEqual([583231, 9]);
     }
   });
 
@@ -70,6 +70,8 @@ describe('parseConfig', () => {
     ['short ip secret', { IP_HASH_SECRET: '' }, /IP_HASH_SECRET/],
     ['feed lifetime too short', { FEED_LIFETIME_SECONDS: '60' }, /FEED_LIFETIME_SECONDS/],
     ['http DoH', { DOH_URL: 'http://dns.example' }, /DOH_URL/],
+    ['admin logins (removed)', { ADMIN_GITHUB_LOGINS: 'alice' }, /no longer supported/],
+    ['non-numeric admin ids', { ADMIN_GITHUB_IDS: '12, alice' }, /numeric GitHub user ids/],
     ['half GitHub config', { GITHUB_CLIENT_ID: 'id' }, /configured together/],
     [
       'bad Access team',

@@ -150,7 +150,8 @@ export class Client {
     this.ip = `198.51.${String(Math.floor(clientCount / 250) % 250)}.${String((clientCount % 250) + 1)}`;
   }
 
-  private cookieHeader(): string {
+  /** The Cookie header this client would send. */
+  cookieHeader(): string {
     return [...this.cookies].map(([name, value]) => `${name}=${value}`).join('; ');
   }
 
@@ -175,6 +176,7 @@ export class Client {
       body?: unknown;
       headers?: Record<string, string>;
       csrf?: boolean;
+      rawBody?: string;
       origin?: string | null;
     } = {},
   ): Promise<Response> {
@@ -195,6 +197,7 @@ export class Client {
       method,
       headers,
       ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+      ...(options.rawBody === undefined ? {} : { body: options.rawBody }),
       redirect: 'manual',
     });
     this.storeCookies(response);

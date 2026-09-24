@@ -103,8 +103,10 @@ To try real GitHub login locally:
    GITHUB_CLIENT_ID='Iv1....'
    GITHUB_CLIENT_SECRET='....'
    ```
-5. Restart `pnpm dev`. To make yourself admin, set `ADMIN_GITHUB_LOGINS` in `apps/registry-api/wrangler.jsonc`
-   `vars` to your GitHub username.
+5. Restart `pnpm dev`. To make yourself admin, find your **numeric** GitHub user id
+   (`curl -s https://api.github.com/users/<your-login> | grep '"id"'`) and set `ADMIN_GITHUB_IDS` in
+   `apps/registry-api/wrangler.jsonc` `vars` (comma-separated). Ids are used instead of usernames because a
+   username can be re-registered by someone else after a rename.
 
 For staging/production (M7) create **separate** OAuth apps whose callback URLs are the real origins, and store the
 secret with `wrangler secret put GITHUB_CLIENT_SECRET --env <env>`.

@@ -1,5 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import type { Context } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { HTTPException } from 'hono/http-exception';
 import { createMiddleware } from 'hono/factory';
 
 import { csrfProtection } from './auth/csrf.ts';
@@ -88,20 +90,28 @@ export function createApp(options: CreateAppOptions = {}): OpenAPIHono<AppEnv> {
     }),
   );
 
-  // Reject oversized or non-JSON bodies before validation.
+  // Bodies must be JSON; checked before anything reads them.
   app.use('/v1/*', async (c, next) => {
     if (c.req.method === 'POST' || c.req.method === 'PATCH' || c.req.method === 'PUT') {
-      const length = Number(c.req.header('content-length') ?? '0');
-      if (length > MAX_JSON_BODY_BYTES) {
-        throw new ApiError('payload_too_large');
-      }
+      const hasBody =
+        Number(c.req.header('content-length') ?? '0') > 0 ||
+        c.req.header('transfer-encoding') !== undefined;
       const type = c.req.header('content-type') ?? '';
-      if (length > 0 && !type.toLowerCase().startsWith('application/json')) {
+      if (hasBody && !type.toLowerCase().startsWith('application/json')) {
         throw new ApiError('unsupported_media_type', 'request bodies must be application/json');
       }
     }
     await next();
   });
+  // Size limit enforced on the bytes actually read, so chunked bodies without Content-Length
+  // cannot bypass it.
+  app.use(
+    '/v1/*',
+    bodyLimit({
+      maxSize: MAX_JSON_BODY_BYTES,
+      onError: () => problemResponse(new ApiError('payload_too_large')),
+    }),
+  );
 
   app.use('/v1/*', csrfProtection);
 
@@ -181,6 +191,15 @@ export function createApp(options: CreateAppOptions = {}): OpenAPIHono<AppEnv> {
   app.onError((error, c) => {
     if (error instanceof ApiError) {
       return problemResponse(error);
+    }
+    // Framework-raised client errors (e.g. malformed JSON from the validator) are the client's fault.
+    if (error instanceof HTTPException && error.status >= 400 && error.status < 500) {
+      return problemResponse(
+        new ApiError(
+          error.status === 413 ? 'payload_too_large' : 'bad_request',
+          error.status === 413 ? undefined : 'malformed request body',
+        ),
+      );
     }
     const deps = c.get('deps') as AppEnv['Variables']['deps'] | undefined;
     const entry = { requestId: c.get('requestId'), path: c.req.path, error };

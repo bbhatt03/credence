@@ -137,8 +137,8 @@ describe('GitHub OAuth', () => {
     expect(JSON.stringify(h.logger.lines)).not.toContain('bad-code');
   });
 
-  it('grants admin to configured GitHub logins (case-insensitive)', async () => {
-    const h = githubHarness({ ADMIN_GITHUB_LOGINS: 'someone, octo-builder' });
+  it('grants admin by immutable GitHub id, and demotes when the id is removed', async () => {
+    const h = githubHarness({ ADMIN_GITHUB_IDS: '1, 424242' });
     const browser = new Client(h);
     const state = (await start(browser)).searchParams.get('state') ?? '';
     await browser.raw('GET', `/v1/auth/github/callback?code=good-code&state=${state}`);
@@ -146,6 +146,39 @@ describe('GitHub OAuth', () => {
     const me = await browser.json<{ user: { role: string } }>('GET', '/v1/me', undefined, 200);
 
     expect(me.body.user.role).toBe('admin');
+
+    // The id is removed from configuration: the next sign-in demotes the account.
+    const later = githubHarness({ ADMIN_GITHUB_IDS: '1' });
+    const again = new Client(later);
+    const state2 = (await start(again)).searchParams.get('state') ?? '';
+    await again.raw('GET', `/v1/auth/github/callback?code=good-code&state=${state2}`);
+    const demoted = await again.json<{ user: { role: string; id: string } }>(
+      'GET',
+      '/v1/me',
+      undefined,
+      200,
+    );
+    expect(demoted.body.user.role).toBe('builder');
+    const audit = await env.DB.prepare(
+      "SELECT metadata FROM audit_events WHERE action = 'user.role_change' AND target = ?1",
+    )
+      .bind(demoted.body.user.id)
+      .all<{ metadata: string }>();
+    expect(audit.results.map((row) => JSON.parse(row.metadata) as unknown)).toContainEqual({
+      from: 'admin',
+      to: 'builder',
+    });
+  });
+
+  it('never grants admin by login name (a renamed account cannot inherit it)', async () => {
+    const h = githubHarness({ ADMIN_GITHUB_IDS: '999' });
+    const browser = new Client(h);
+    const state = (await start(browser)).searchParams.get('state') ?? '';
+    await browser.raw('GET', `/v1/auth/github/callback?code=good-code&state=${state}`);
+
+    const me = await browser.json<{ user: { role: string } }>('GET', '/v1/me', undefined, 200);
+
+    expect(me.body.user.role).toBe('builder');
   });
 
   it('503s login when GitHub is not configured', async () => {

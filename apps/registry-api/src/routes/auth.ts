@@ -41,31 +41,45 @@ export function safeReturnTo(value: string | undefined): string {
   return value;
 }
 
-/** Create or update the user row for a GitHub profile; grants admin to configured logins. */
+/**
+ * Create or update the user row for a GitHub profile. `isAdmin` comes from configuration at every
+ * login (numeric GitHub ids), so removing an id demotes the user at their next sign-in. Role changes
+ * are audited.
+ */
 export async function upsertUser(
   db: D1Database,
   deps: AppDeps,
   profile: GithubProfile,
-  adminLogins: ReadonlySet<string>,
+  isAdmin: boolean,
 ): Promise<{ id: string; role: 'builder' | 'admin' }> {
   const now = iso(deps.now());
+  const role = isAdmin ? 'admin' : 'builder';
   const existing = await db
     .prepare('SELECT id, role FROM users WHERE github_id = ?1')
     .bind(profile.id)
     .first<{ id: string; role: 'builder' | 'admin' }>();
-  const shouldBeAdmin = adminLogins.has(profile.login.toLowerCase());
   if (existing !== null) {
-    const role = existing.role === 'admin' || shouldBeAdmin ? 'admin' : 'builder';
-    await db
-      .prepare(
-        'UPDATE users SET github_login = ?1, email = ?2, role = ?3, updated_at = ?4 WHERE id = ?5',
-      )
-      .bind(profile.login, profile.email, role, now, existing.id)
-      .run();
+    await db.batch([
+      db
+        .prepare(
+          'UPDATE users SET github_login = ?1, email = ?2, role = ?3, updated_at = ?4 WHERE id = ?5',
+        )
+        .bind(profile.login, profile.email, role, now, existing.id),
+      ...(existing.role === role
+        ? []
+        : [
+            auditStatement(db, deps, {
+              actorId: null,
+              action: 'user.role_change',
+              target: existing.id,
+              metadata: { from: existing.role, to: role },
+              ipHash: null,
+            }),
+          ]),
+    ]);
     return { id: existing.id, role };
   }
   const id = createId('usr', { nowMs: () => deps.now().getTime(), randomBytes: deps.randomBytes });
-  const role = shouldBeAdmin ? 'admin' : 'builder';
   await db
     .prepare(
       'INSERT INTO users (id, github_id, github_login, email, role, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6)',
@@ -181,7 +195,7 @@ export function registerAuthRoutes(app: OpenAPIHono<AppEnv>): void {
       deps.logger.log('warn', 'auth.github_exchange_failed', { error });
       return fail('github_failed');
     }
-    const user = await upsertUser(c.env.DB, deps, profile, config.adminGithubLogins);
+    const user = await upsertUser(c.env.DB, deps, profile, config.adminGithubIds.has(profile.id));
     await completeLogin(c, user.id, 'github');
     return c.redirect(`${config.appOrigin}${row.return_to}`, 302);
   });

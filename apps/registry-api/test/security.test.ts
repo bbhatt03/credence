@@ -154,11 +154,20 @@ describe('response hygiene', () => {
       headers: { 'content-type': 'application/x-www-form-urlencoded', 'content-length': '10' },
     });
     const huge = await user.raw('POST', '/v1/orgs', {
-      headers: { 'content-type': 'application/json', 'content-length': String(1024 * 1024) },
+      body: { display_name: 'x'.repeat(70 * 1024), primary_domain: 'big.example' },
+    });
+    const malformed = await user.raw('POST', '/v1/orgs', {
+      headers: { 'content-type': 'application/json' },
+      rawBody: '{"display_name": "unterminated',
     });
 
     expect(form.status).toBe(415);
     expect(huge.status).toBe(413);
+    expect(malformed.status).toBe(400);
+    expect(await malformed.json()).toMatchObject({
+      code: 'bad_request',
+      detail: 'malformed request body',
+    });
   });
 
   it('rejects bidi-override and control characters in text fields', async () => {
@@ -316,5 +325,39 @@ describe('configuration safety', () => {
     expect((await h.request('/v1/directory/agents/agt_01J00000000000000000000000')).status).toBe(
       404,
     );
+  });
+});
+
+describe('request body limits', () => {
+  it('rejects oversized chunked bodies that carry no Content-Length', async () => {
+    const h = createHarness();
+    const user = new Client(h);
+    await user.login('chunked-user');
+    const chunk = new TextEncoder().encode(
+      `{"display_name":"${'x'.repeat(70 * 1024)}","primary_domain":"a.example"}`,
+    );
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(chunk);
+        controller.close();
+      },
+    });
+
+    const response = await h.request('/v1/orgs', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'transfer-encoding': 'chunked',
+        origin: APP_ORIGIN,
+        'x-csrf-token': user.csrfToken,
+        'cf-connecting-ip': user.ip,
+        cookie: user.cookieHeader(),
+      },
+      body: stream,
+      // @ts-expect-error -- duplex is required for streaming request bodies in fetch
+      duplex: 'half',
+    });
+
+    expect(response.status).toBe(413);
   });
 });
