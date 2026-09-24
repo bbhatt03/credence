@@ -5,14 +5,19 @@
   "type": "module",
   "license": "Apache-2.0",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/commands.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "keys": "node src/cli.ts"
   },
   "dependencies": {
     "@agent-registry/crypto": "workspace:*",
     "@agent-registry/spec": "workspace:*",
     "jose": "6.2.12"
-  }
+  },
+  "bin": {
+    "agent-registry-keys": "./src/cli.ts"
+  },
+  "description": "Offline key ceremony tools: root key, feed keys, certifications, revocations, log verification."
 }
