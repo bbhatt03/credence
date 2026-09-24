@@ -1,6 +1,9 @@
 # Runbooks
 
-Planned (written in the milestone noted):
-
-- `key-rotation.md` (M3) · `key-compromise.md` (M3) · `revocation.md` (M3) · `incident-response.md` (M6) ·
-  `restore-from-backup.md` (M6, tested once)
+| Runbook                                | Status           |
+| -------------------------------------- | ---------------- |
+| [key-rotation.md](key-rotation.md)     | ready (M3)       |
+| [key-compromise.md](key-compromise.md) | ready (M3)       |
+| [revocation.md](revocation.md)         | ready (M3)       |
+| incident-response.md                   | M6               |
+| restore-from-backup.md                 | M6 (tested once) |

@@ -121,6 +121,10 @@ Query strings are allowed by CIMD; we accept them but discourage them (open ques
 ```
 
 - `serial`: positive integer, strictly increasing across all feeds ever issued in an environment.
+- `log_checkpoint`: the transparency-log head (`seq`, `entry_hash` of that entry) at issuance — the signed feed
+  itself attests the head. Separately signed daily checkpoints live under `/log/v1/checkpoints/`.
+- Entries: every agent of an organization with a level; `status` is the worse of agent and organization status;
+  `level` is the organization's level; revoked entries are kept for 30 days after revocation.
 - Times: RFC 3339 UTC with `Z`, second precision.
 - `agents` sorted by `agent_id` for deterministic output. `country`: ISO 3166-1 alpha-2 or `null`.
 - Contains `active` and `suspended` entries, and `revoked` entries until `revoked_at + feed_lifetime` has passed.

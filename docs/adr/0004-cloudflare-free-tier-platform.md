@@ -53,6 +53,15 @@ Use the stack as specified, with these budget rules:
 4. **Feed delivery:** operators read R2 via custom domain + Cloudflare cache, not the Worker, so operator traffic
    does not consume Worker requests.
 
+## Addendum (M3, 2026-09-24): measured design limits
+
+- Re-verification runs in the `*/5` cron in batches of **3 CIMD documents + 3 domains** per run (≈ 864 of each per
+  day), keeping one invocation under 50 subrequests and 50 D1 queries. Each object is re-checked at most once per
+  24 h, so the free plan comfortably covers ~800 agents; beyond that, raise the batch size on Workers Paid.
+- The feed is republished after every successful mutation (via `waitUntil`) and by the `*/5` cron when dirty or
+  within 25 % of expiry. A D1 lease admits one publisher at a time; a change counter keeps concurrent changes dirty.
+- Feed signing CPU is dominated by building/canonicalizing the agent list; a benchmark is part of M6 hardening.
+
 ## Consequences
 
 Everything is $0 at MVP scale; the 10 ms CPU limit is the main scaling constraint and is tracked as a risk.

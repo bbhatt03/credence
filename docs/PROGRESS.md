@@ -1,65 +1,85 @@
 # Progress
 
-_Last updated: 2026-09-24 (session 2, after M2)_
+_Last updated: 2026-09-24 (session 2, after M3)_
 
 Mode: **local-first, autonomous** (founder, 2026-09-23: "do whatever you need to do… local first"). No domain, no
 hosting, no external accounts until the founder decides. See ADR-0009.
 
 ## Milestones
 
-| Milestone                       | Status                                                   |
-| ------------------------------- | -------------------------------------------------------- |
-| M0 Foundations                  | ✅ done (CI not yet run on GitHub — no remote by choice) |
-| M1 Spec + crypto core           | ✅ done                                                  |
-| M2 Registry API core            | ⏳ next                                                  |
-| M3 Feed, JWKS, transparency log | ⬜                                                       |
-| M4 Verifier + middleware        | ⬜                                                       |
-| M5 Web app                      | ⬜                                                       |
-| M6 Hardening                    | ⬜                                                       |
-| M7 Deploy                       | ⬜ prepared only (no accounts)                           |
+| Milestone                       | Status                                                        |
+| ------------------------------- | ------------------------------------------------------------- |
+| M0 Foundations                  | ✅ done (CI defined; not run on GitHub — no remote by choice) |
+| M1 Spec + crypto core           | ✅ done                                                       |
+| M2 Registry API core            | ✅ done                                                       |
+| M3 Feed, JWKS, transparency log | ✅ done                                                       |
+| M4 Verifier + middleware        | ⏳ next                                                       |
+| M5 Web app                      | ⬜                                                            |
+| M6 Hardening                    | ⬜                                                            |
+| M7 Deploy                       | ⬜ prepared only (no accounts)                                |
+
+## M3 — done
+
+- Signed trust feed: built from D1 (revoked entries kept 30 days), validated, signed with the active feed key,
+  published to R2 as `agents.jws` / `agents.json` / `status.json` + JWKS with root certifications. Served by the
+  Worker with ETag/304, cache headers and CORS.
+- Publication after every successful mutation (`waitUntil`) plus a 5-minute cron safety net; D1 lease (one publisher)
+  and change counter (no lost updates); strictly increasing serials.
+- Keys: verified against the pinned root on every use; `next` key staging; `key_rotation` log entries; old keys stay
+  in JWKS as `retired` until their certification expires; `KEY_REVOCATIONS` makes the Worker refuse a revoked key.
+- Transparency log: daily signed checkpoints (`/log/v1/checkpoints/latest.jws`, numbered, `GET /v1/log/checkpoints`).
+- Re-verification cron: CIMD documents (3-day grace) and domains (7-day grace) with automatic, reversible
+  system suspensions.
+- Tools: `keys log:fetch`, `keys feed:verify` (external audit against the pinned root).
+- Runbooks: key rotation, key compromise, revocation.
+- Evidence: 226 workerd tests incl. the M3 acceptance test (register → feed → verifies to root → revocation in next
+  feed → log verifies against signed checkpoint); live run against `wrangler dev` with `--test-scheduled`:
+  `feed:verify` OK, `log:fetch` + `log:verify` OK.
 
 ## M2 — done
 
-- D1 schema (16 tables, hashed secrets, partial unique indexes for "one verified owner per domain" and "one pending
-  company review per org"). Agent level is derived from the org (deviation from brief §6, documented in the migration).
-- Hono + `@hono/zod-openapi` API: 30+ routes, OpenAPI 3.1 at `/v1/openapi.json`, RFC 9457 errors, cursors,
-  idempotency keys, D1 rate limits, security headers, redacting JSON logger.
-- GitHub OAuth (state bound to browser + PKCE S256), server-side sessions, CSRF (Origin + HMAC token),
-  admin = role + Cloudflare Access JWT (outside dev).
-- Domain verification (DNS TXT via DoH, well-known file), CIMD validation per draft-02 with SSRF-safe fetch.
-- Company (L1) review, suspension/reinstatement, permanent revocation (org revocation cascades), abuse reports.
-- Hash-chained transparency log appended atomically with every trust-relevant change.
-- Local-first: dev login + simulated `.example`/`.test` network; verified end-to-end against real `wrangler dev`.
-- Tests: 213 in workerd (lifecycle, full authorization matrix with completeness check, CSRF, sessions, SSRF,
-  OAuth, config safety) + unit tests. Whole repo: 592 tests.
+- D1 schema, Hono + OpenAPI API (30+ routes), RFC 9457 errors, cursors, idempotency keys, D1 rate limits,
+  security headers, redacting logger.
+- GitHub OAuth (state + PKCE), sessions, CSRF, admin = role + Cloudflare Access JWT.
+- Domain verification (DNS TXT / well-known), CIMD validation (draft-02) with SSRF-safe fetch, company (L1)
+  review, suspension/revocation, abuse reports, hash-chained log.
+- Local-first: dev login + simulated `.example`/`.test` network; verified against real `wrangler dev`.
+- Full authorization matrix (anonymous/outsider/member/owner/admin × every protected route, with a completeness check).
 
 ## M1 — done
 
-- `packages/spec`: constants, wire types, CIMD/issuer URL rules, lookup normalization, dependency-free guards,
-  zod schemas + generated JSON Schemas, ULID ids, test vectors. 100 % lines.
-- `packages/crypto`: RFC 8785 JCS (in-house, zero deps), SHA-256, strict EdDSA compact JWS, feed-key certification,
-  key revocations, feed/checkpoint signing, hash chain. 98.8 % lines.
-- Deterministic signed vectors (26 files) in `packages/spec/test-vectors/signed/`, regenerated and byte-compared in tests.
-- `tools/keys` CLI: root:generate (encrypted JWE), feed:generate, feed:certify, cert:verify, revoke, log:verify, dev:setup.
-- Coverage gates (≥ 95 % on spec/crypto/verifier) enforced by `pnpm test:coverage` in CI.
+- `packages/spec` (100 % lines), `packages/crypto` (98.8 %), deterministic signed vectors, `tools/keys` CLI with
+  passphrase-encrypted root key. RFC 8785/8037/8032 vectors mechanically cross-checked against RFC text.
 
-Evidence: 380 tests passing; RFC vectors mechanically cross-checked against RFC text; CLI smoke-tested end to end.
+## M0 — done
+
+- Repo, docs, ADRs, monorepo tooling, hooks (gitleaks, lint, typecheck, Conventional Commits), CI workflows.
+- Hooks proven to reject a bad commit message, a force-added `.dev.vars` and a planted token.
 
 ## Open questions (need founder; defaults applied)
 
-| ID         | Question                  | Default applied                               |
-| ---------- | ------------------------- | --------------------------------------------- |
-| Q1         | Product name + domain     | placeholder `agent-registry`; spec not frozen |
-| Q-SPEC-1/2 | CIMD redirects / body cap | none / 5 KiB (CIMD draft-02)                  |
-| Q-TM-2     | Feed lifetime             | 24 h                                          |
+| ID           | Question                                                 | Default applied                               |
+| ------------ | -------------------------------------------------------- | --------------------------------------------- |
+| Q1           | Product name + domain                                    | placeholder `agent-registry`; spec not frozen |
+| Q-SPEC-1/2   | CIMD redirects / body cap                                | none / 5 KiB (CIMD draft-02)                  |
+| Q-TM-2       | Feed lifetime                                            | 24 h                                          |
+| Git identity | Repo-local `user.name`/`user.email` set to the founder's | confirm                                       |
 
 ## Decisions
 
-ADR-0002…0008 accepted (delegated). ADR-0005 updated (JCS in-house, header allowlist, `EdDSA` kept despite
-RFC 9864, key revocation list, root-key JWE). ADR-0009 local-first development mode.
+ADR-0002…0009 accepted (delegated). Notable: JCS in-house (0005), `EdDSA` kept despite RFC 9864 (0005),
+local-first dev mode (0009), free-tier throughput limits (0004 addendum). Agent level derived from org (migration 0001).
+
+## Process notes
+
+- Scripted edits are now always asserted; a silent-miss problem was found in M3 and M0–M3 edits were re-audited
+  (see THREAT_MODEL review log).
+- Some commits in M2/M3 were split by area and are not individually buildable (e.g. app core before routes); the
+  pre-commit hook checks the working tree. Future milestones keep each commit green on its own.
 
 ## Risks being tracked
 
-- Workers Free 10 ms CPU per invocation vs feed signing at scale (ADR-0004) — benchmark in M3.
+- Workers Free 10 ms CPU per invocation vs feed signing at scale (ADR-0004) — benchmark in M6.
+- Re-check throughput ≈ 864 CIMD + 864 domain checks/day on the free plan (ADR-0004 addendum).
 - R2 requires a payment method on file (unverified in official docs) — only relevant at deploy time.
-- Dev-only shims (dev login, simulated network, Access bypass) must be impossible to enable outside development.
+- Dev-only shims (R-03) — covered by config validation and tests.
