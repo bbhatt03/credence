@@ -4,8 +4,9 @@
 > and API operators can see which verified company is calling them — and set access policy — without
 > hand-maintained allowlists.
 
-**Status:** MVP complete and running locally (milestones M0–M6). Deployment is fully prepared (M7) and waits on
-accounts and a domain — see [docs/MANUAL_STEPS.md](docs/MANUAL_STEPS.md). Progress: [docs/PROGRESS.md](docs/PROGRESS.md).
+**Status:** MVP complete (M0–M6), production-ready locally and deployable in one command to Cloudflare's free
+plan with no domain — see **[docs/DEPLOY.md](docs/DEPLOY.md)**. Full production setup with a custom domain:
+[docs/MANUAL_STEPS.md](docs/MANUAL_STEPS.md). Progress: [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## How it works
 
@@ -36,13 +37,29 @@ if (result.verified && result.level === 'L1') {
 ```sh
 corepack enable pnpm && brew install gitleaks   # once
 pnpm install && pnpm setup:hooks && pnpm setup:local
-pnpm dev                                        # API :8787 + web http://localhost:5173
+pnpm dev                                        # API :8787 + web http://localhost:5173 (hot reload)
+pnpm prod:local                                 # the production build, served as Cloudflare will: http://localhost:8788
 ```
 
-In the browser: **Sign in → Development sign-in**, create an organization on `acme.example`, use the "(dev)"
-buttons to simulate the DNS record and host the metadata document, register the agent, sign in again as an admin
-to approve L1, then look at the **Directory** and **Transparency log** ("Verify in this browser").
+In the browser: **Sign in → Try it as a company that builds an AI agent**, type a company name, click **Verify my
+domain**, name your agent, and submit the prefilled company form. Then **Sign out → Try it as the registry reviewer**
+to approve it (L1). The **Directory** and **Transparency log** ("Verify in this browser") show the result.
 To see a relying party enforce policy: [examples/mcp-server-hono](examples/mcp-server-hono/README.md).
+
+## Deploy (free, no domain)
+
+```sh
+pnpm wrangler login          # once
+pnpm deploy:cloudflare       # guided: creates everything, deploys, checks it is live
+```
+
+Step-by-step, in plain language: [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Quality gates
+
+`pnpm check` (format, lint, types, 740+ unit tests) · `pnpm --filter @agent-registry/web e2e` (21 browser tests on
+the production topology: every page, link, form, help popover and admin action; accessibility in light and dark;
+phones; and the open-source verifier following each trust change on the live signed feed).
 
 ## Repository
 

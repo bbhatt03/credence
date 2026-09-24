@@ -1,33 +1,44 @@
 # Progress
 
-_Last updated: 2026-09-24 (session 2, all milestones M0–M8 complete locally)_
+_Last updated: 2026-09-24 (session 3 — redesign, docs, production-parity QA, one-command deploy)_
 
 Mode: **local-first, autonomous** (founder, 2026-09-23: "do whatever you need to do… local first"). No domain, no
 hosting, no external accounts until the founder decides. See ADR-0009.
 
 ## Milestones
 
-| Milestone                       | Status                                                        |
-| ------------------------------- | ------------------------------------------------------------- |
-| M0 Foundations                  | ✅ done (CI defined; not run on GitHub — no remote by choice) |
-| M1 Spec + crypto core           | ✅ done                                                       |
-| M2 Registry API core            | ✅ done                                                       |
-| M3 Feed, JWKS, transparency log | ✅ done                                                       |
-| M4 Verifier + middleware        | ✅ done                                                       |
-| M5 Web app                      | ✅ done                                                       |
-| M6 Hardening                    | ✅ done                                                       |
-| M7 Deploy                       | ✅ prepared — waits on accounts/domain (MANUAL_STEPS)         |
-| M8 Later (design only)          | ✅ design written (`packages/signer`)                         |
+| Milestone                       | Status                                                         |
+| ------------------------------- | -------------------------------------------------------------- |
+| M0 Foundations                  | ✅ done (CI defined; not run on GitHub — no remote by choice)  |
+| M1 Spec + crypto core           | ✅ done                                                        |
+| M2 Registry API core            | ✅ done                                                        |
+| M3 Feed, JWKS, transparency log | ✅ done                                                        |
+| M4 Verifier + middleware        | ✅ done                                                        |
+| M5 Web app                      | ✅ done                                                        |
+| M6 Hardening                    | ✅ done                                                        |
+| M7 Deploy                       | ✅ one-command deploy ready (`pnpm deploy:cloudflare`, DEPLOY) |
+| M8 Later (design only)          | ✅ design written (`packages/signer`)                          |
 
-## Web polish (2026-09-24)
+## Redesign, docs, production readiness (2026-09-24, session 3)
 
-- Redesigned web app (light/dark, responsive), "?" help popovers on every form field, getting-started
-  checklist on the organization page.
-- Plain-language guide with diagrams at `/about` (`/spec` alias): problem, glossary, big picture, levels and
-  statuses, builder and server-owner steps, tour of every page, trust model, FAQ, technical spec.
-- E2E: axe on light and dark mode; runs with reduced motion.
-- Next: public demo deploy (Vercel for the site + Cloudflare workers.dev for the API) once the founder picks a
-  demo sign-in approach.
+- **Cinematic redesign** (ADR-0012): paper/ink identity, Instrument Serif + Inter, seal mark, passport/stamp
+  motifs; GSAP + Lenis + View Transitions; a pinned scroll journey where the agent "Atlas" travels through each
+  checkpoint collecting stamps. Reduced-motion users get a static story. Code-split pages (main 143 kB gzip).
+- **/about** rewritten to be short and plain; **/docs** added: technical documentation from first principles
+  (CIMD, domain proofs, levels, crypto primer, feed, key hierarchy, transparency log, verifier algorithm,
+  middleware, API, security and privacy).
+- **Production parity locally:** `pnpm prod:local` serves the production build through the Cloudflare Pages
+  runtime (headers, routes, Function) with a service binding to the Worker. The E2E suite runs on this topology.
+- **QA suite** (`apps/web/e2e/qa.spec.ts`, 13 tests + 8 flows): every page, link, button, form, help popover,
+  admin action, 404, keyboard skip link, phones, light/dark accessibility, and the real verifier reading the live
+  signed feed after every trust change (L0 → L1 → suspended → active → revoked → not_found).
+- **Bugs found and fixed by QA:** CSP blocked inlined `data:` fonts; skipped view transitions threw; skip link lost
+  focus under smooth scrolling; demo-mode detection raced API start-up; phone overflow in guide cards; scrollable
+  code samples were not keyboard-focusable.
+- **Deploy:** `pnpm deploy:cloudflare` — guided, idempotent, `--dry-run`; deploys to `*.pages.dev` with no domain
+  (docs/DEPLOY.md). Pure helpers unit-tested (`tools/ops/deploy-lib.test.ts`).
+- **Next (founder):** follow docs/DEPLOY.md — Cloudflare account, `pnpm wrangler login`, GitHub OAuth app,
+  Access application, then `pnpm deploy:cloudflare`.
 
 ## M8 — design written
 

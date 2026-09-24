@@ -1,5 +1,9 @@
 # Manual steps — from zero accounts to production
 
+> **In a hurry, or no domain yet?** Use the fast path: [DEPLOY.md](DEPLOY.md) — one guided command
+> (`pnpm deploy:cloudflare`) deploys to a free `*.pages.dev` address in about 20 minutes. Come back here for a
+> custom domain, staging, CI deploys, backups and the fully offline key ceremony.
+
 Everything here needs your accounts, a browser, money, or a key ceremony, so Claude never does it. Follow the
 sections in order. Each has **why**, **exact actions**, and **how to confirm**. Tick the boxes as you go.
 

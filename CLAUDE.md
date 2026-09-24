@@ -108,10 +108,14 @@ pnpm setup:hooks             # point git at .githooks (gitleaks + lint + convent
 
 ## Current state (2026-09-24)
 
-- M0–M6 built and tested locally; M7 deploy fully prepared (waits on accounts/domain — `docs/MANUAL_STEPS.md`);
+- M0–M6 built and tested locally; M7 deploy is one guided command (`docs/DEPLOY.md`; full setup `docs/MANUAL_STEPS.md`);
   M8 designed (`packages/signer/README.md`). Mode: local-first, decisions delegated (ADR-0009).
 - Daily commands: `pnpm setup:local` (dev keys + local D1), `pnpm dev` (API :8787 + web :5173), `pnpm check`,
   `pnpm test:coverage`, `pnpm --filter @agent-registry/web e2e`, `node tools/ops/restore-drill.ts`.
+- `pnpm prod:local` = production build through the Pages runtime + service binding (http://localhost:8788); the
+  E2E suite uses the same topology. `pnpm deploy:cloudflare [--dry-run]` = guided no-domain deploy (docs/DEPLOY.md).
+- Web design system: `apps/web/src/styles/` (tokens, base, components, home, guide); motion in `src/motion.ts`
+  (GSAP + Lenis; always gate on reduced motion; never inline `data:` assets — CSP). ADR-0012.
 - Workers tests run inside workerd (`workerd/*` vitest projects, no V8 coverage there).
 - Relative imports use `.ts` extensions (Node runs the tools directly; `tsc` rewrites on build).
 - Admins are bootstrapped by numeric GitHub id (`ADMIN_GITHUB_IDS`), never by username.
