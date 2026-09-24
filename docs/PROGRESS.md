@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-09-24 (session 2, after M3)_
+_Last updated: 2026-09-24 (session 2, after M4)_
 
 Mode: **local-first, autonomous** (founder, 2026-09-23: "do whatever you need to do… local first"). No domain, no
 hosting, no external accounts until the founder decides. See ADR-0009.
@@ -17,6 +17,17 @@ hosting, no external accounts until the founder decides. See ADR-0009.
 | M5 Web app                      | ⬜                                                            |
 | M6 Hardening                    | ⬜                                                            |
 | M7 Deploy                       | ⬜ prepared only (no accounts)                                |
+
+## M4 — done
+
+- `@agent-registry/verifier`: root-pinned, fail-open, stale-while-revalidate verifier (66 tests, 98.9 % lines) plus a
+  workerd test project proving it runs in the Workers runtime. Packed tarballs installed into a clean project and
+  verified in plain Node (3 packages: verifier, spec, jose).
+- `@agent-registry/middleware`: Hono (`/hono`) and Express (`/express`) adapters + policies (18 tests, 98 %).
+- Examples: MCP-style server granting tools by level (4 tests; run live against `wrangler dev`: L0 agent sees
+  2 tools and is refused the L1 tool; unknown client sees 1), consent-screen badge with XSS tests.
+- ADR-0010 (verifier design). Coverage script fixed (negated project filters combine as OR; workerd projects now
+  share a `workerd/` prefix).
 
 ## M3 — done
 

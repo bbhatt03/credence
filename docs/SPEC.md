@@ -133,10 +133,11 @@ Query strings are allowed by CIMD; we accept them but discourage them (open ques
 
 - Default feed lifetime 24 h (Q-TM-2). Regenerated on every relevant change and by cron safety net.
 
-### 5.4 Status polling
+### 5.4 Revalidation
 
-Verifiers SHOULD poll `status.json` (~60 s, conditional GET) and refetch `agents.jws` only if `serial` changed.
-`status.json` is advisory; all trust comes from the signed feed.
+Verifiers SHOULD revalidate with a conditional GET (`If-None-Match`) on `agents.jws` (the reference verifier does
+this every 60 s by default). `status.json` is an unsigned hint for monitors and dashboards; it MUST NOT be trusted
+for anything but deciding when to fetch.
 
 ### 5.5 JWKS and key certification
 
