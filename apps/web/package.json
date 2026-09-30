@@ -12,7 +12,6 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "prod:local": "../registry-api/node_modules/.bin/wrangler pages dev dist --port 8788 --ip localhost --service API=registry-api --compatibility-date 2026-09-01",
     "e2e": "playwright test"
   },
   "dependencies": {

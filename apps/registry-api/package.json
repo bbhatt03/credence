@@ -10,7 +10,6 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "dev": "wrangler dev",
-    "prod:local": "wrangler dev --port 8787 --var APP_ORIGIN:http://localhost:8788",
     "db:migrate:local": "wrangler d1 migrations apply registry-dev --local",
     "types": "wrangler types --include-env=false"
   },
