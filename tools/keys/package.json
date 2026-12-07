@@ -14,7 +14,7 @@
   "dependencies": {
     "@agent-registry/crypto": "workspace:*",
     "@agent-registry/spec": "workspace:*",
-    "jose": "6.2.12"
+    "jose": "6.2.19"
   },
   "bin": {
     "agent-registry-keys": "./src/cli.ts"

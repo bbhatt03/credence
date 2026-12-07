@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@agent-registry/spec": "workspace:*",
-    "jose": "6.2.12"
+    "jose": "6.2.19"
   },
   "description": "Internal crypto helpers: RFC 8785 JCS, SHA-256, EdDSA JWS, key certification, hash chain."
 }
