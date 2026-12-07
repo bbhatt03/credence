@@ -46,7 +46,7 @@ jobs:
         run: pnpm install --frozen-lockfile && pnpm test
       - if: steps.configured.outputs.ok == 'true'
         run: pnpm --filter @agent-registry/spec --filter @agent-registry/verifier --filter @agent-registry/middleware run build
-      - uses: changesets/action@66d7d1ddafddf1ef45f98ee51a7496f9cdadb2f4 # v2.1.2
+      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         if: steps.configured.outputs.ok == 'true'
         with:
           publish: pnpm changeset publish
