@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@agent-registry/spec": "workspace:*",
-    "jose": "6.2.12"
+    "jose": "6.2.19"
   },
   "description": "Verify which company is behind an MCP client (CIMD client_id) against a signed, root-pinned trust feed. Fails open.",
   "devDependencies": {

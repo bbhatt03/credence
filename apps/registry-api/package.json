@@ -18,7 +18,7 @@
     "@agent-registry/spec": "workspace:*",
     "@hono/zod-openapi": "1.6.3",
     "hono": "4.13.8",
-    "jose": "6.2.12",
+    "jose": "6.2.19",
     "zod": "4.6.5"
   },
   "devDependencies": {
