@@ -22,7 +22,7 @@
     "zod": "4.6.5"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.2.3",
-    "wrangler": "4.136.3"
+    "@cloudflare/vitest-plugin": "1.10.3",
+    "wrangler": "4.171.0"
   }
 }
