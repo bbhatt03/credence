@@ -18,7 +18,7 @@
   "description": "Verify which company is behind an MCP client (CIMD client_id) against a signed, root-pinned trust feed. Fails open.",
   "devDependencies": {
     "@agent-registry/crypto": "workspace:*",
-    "@cloudflare/vitest-plugin": "1.2.3"
+    "@cloudflare/vitest-plugin": "1.10.3"
   },
   "sideEffects": false,
   "engines": {
